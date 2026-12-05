@@ -12,7 +12,7 @@
             <div class="flex justify-end">
                 <button data-modal-target="create-user-modal" data-modal-toggle="create-user-modal" type="button"
                     class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold transition focus:outline-none focus:ring-4 focus:ring-gold-500/25">
-                    <svg class="w-4 h-4 text-gold-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                    <i class="fa-solid fa-plus text-sm text-gold-500" aria-hidden="true"></i>
                     Nouveau collaborateur
                 </button>
             </div>
@@ -23,7 +23,7 @@
         <form method="GET" action="{{ route('cabinet.users.index') }}" class="flex flex-col md:flex-row gap-3 w-full">
             <label for="search" class="sr-only">Rechercher</label>
             <div class="relative flex-1">
-                <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg>
+                <i class="fa-solid fa-magnifying-glass text-sm absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true"></i>
                 <input type="search" id="search" name="search" value="{{ $search }}" placeholder="Nom, e-mail, nom d'utilisateur…"
                     class="block w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-gold-600 focus:outline-none focus:ring-4 focus:ring-gold-500/15 transition">
             </div>
@@ -55,7 +55,7 @@
         <div class="bg-white rounded-2xl ring-1 ring-slate-200/70 overflow-hidden">
             @if ($collaborators->isEmpty())
                 <div class="px-6 py-16 text-center">
-                    <svg class="mx-auto w-10 h-10 text-slate-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z"/></svg>
+                    <i class="fa-solid fa-users text-3xl block text-slate-300" aria-hidden="true"></i>
                     <p class="mt-3 text-sm font-medium text-navy-900">Aucun collaborateur</p>
                     <p class="mt-1 text-sm text-slate-500">
                         {{ $isFiltered ? 'Modifiez votre recherche ou vos filtres.' : 'Les collaborateurs du cabinet apparaîtront ici.' }}
@@ -72,7 +72,7 @@
                                 <th scope="col" class="hidden xl:table-cell w-40 px-3 py-2.5">Téléphone</th>
                                 <th scope="col" class="hidden lg:table-cell w-36 px-3 py-2.5">Dernière connexion</th>
                                 <th scope="col" class="hidden md:table-cell w-28 px-3 py-2.5">Statut</th>
-                                <th scope="col" class="w-32 px-5 py-2.5 text-right">Actions</th>
+                                <th scope="col" class="w-48 px-5 py-2.5 text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
@@ -122,7 +122,7 @@
                                             @can('view', $collaborator)
                                                 <a href="{{ route('cabinet.users.show', $collaborator) }}" title="Voir" aria-label="Voir {{ $collaborator->full_name }}"
                                                     class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-navy-900 transition">
-                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>
+                                                    <i class="fa-regular fa-eye text-sm" aria-hidden="true"></i>
                                                 </a>
                                             @endcan
 
@@ -130,7 +130,15 @@
                                                 <button type="button" data-modal-target="edit-user-{{ $collaborator->id }}" data-modal-toggle="edit-user-{{ $collaborator->id }}"
                                                     title="Modifier" aria-label="Modifier {{ $collaborator->full_name }}"
                                                     class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-navy-900 transition">
-                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10"/></svg>
+                                                    <i class="fa-regular fa-pen-to-square text-sm" aria-hidden="true"></i>
+                                                </button>
+                                            @endcan
+
+                                            @can('resendCredentials', $collaborator)
+                                                <button type="button" data-modal-target="credentials-user-{{ $collaborator->id }}" data-modal-toggle="credentials-user-{{ $collaborator->id }}"
+                                                    title="Renvoyer les identifiants" aria-label="Renvoyer ses identifiants à {{ $collaborator->full_name }}"
+                                                    class="p-2 rounded-lg text-slate-400 hover:bg-gold-500/10 hover:text-gold-700 transition">
+                                                    <i class="fa-regular fa-envelope text-sm" aria-hidden="true"></i>
                                                 </button>
                                             @endcan
 
@@ -144,9 +152,9 @@
                                                         'text-slate-400 hover:bg-emerald-50 hover:text-emerald-600' => ! $collaborator->is_active,
                                                     ])>
                                                     @if ($collaborator->is_active)
-                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 0 0 5.636 5.636m12.728 12.728A9 9 0 0 1 5.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+                                                        <i class="fa-solid fa-ban text-sm" aria-hidden="true"></i>
                                                     @else
-                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+                                                        <i class="fa-regular fa-circle-check text-sm" aria-hidden="true"></i>
                                                     @endif
                                                 </button>
                                             @endcanany
@@ -166,6 +174,12 @@
                     @canany(['lock', 'unlock'], $collaborator)
                         @include('cabinet.users.activation', ['collaborator' => $collaborator])
                     @endcanany
+                    @can('resendCredentials', $collaborator)
+                        <x-confirm-modal :id="'credentials-user-'.$collaborator->id" title="Renvoyer les identifiants ?" variant="success"
+                            :action="route('cabinet.users.credentials', $collaborator)" confirm-label="Renvoyer">
+                            Un nouveau mot de passe temporaire sera créé et envoyé à {{ $collaborator->email }}. L'ancien mot de passe ne fonctionnera plus.
+                        </x-confirm-modal>
+                    @endcan
                 @endforeach
 
                 @if ($collaborators->hasPages())

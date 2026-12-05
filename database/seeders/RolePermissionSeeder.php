@@ -99,6 +99,8 @@ class RolePermissionSeeder extends Seeder
                 'anomalies' => ['view', 'review'],
                 'dashboards' => ['view', 'print', 'printList', 'export'],
                 'audit' => ['view', 'print', 'printList', 'export'],
+                'announcements' => ['view', 'create', 'update', 'delete'],
+                'services' => ['view', 'create', 'update', 'delete'],
             ],
             'administrateur' => [
                 'organizations' => ['view', 'create', 'update', 'delete', 'restore', 'lock', 'unlock'],
@@ -112,6 +114,8 @@ class RolePermissionSeeder extends Seeder
                 'anomalies' => ['view', 'create', 'update', 'delete', 'restore', 'review', 'resolve'],
                 'dashboards' => ['view', 'print', 'printList', 'export'],
                 'audit' => ['view', 'print', 'printList', 'export'],
+                'announcements' => ['view', 'create', 'update', 'delete'],
+                'services' => ['view', 'create', 'update', 'delete'],
             ],
         ];
     }

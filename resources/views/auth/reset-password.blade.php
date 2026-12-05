@@ -45,7 +45,7 @@
 
         <button type="submit" class="group w-full inline-flex justify-center items-center gap-2 px-5 py-3.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-semibold text-sm shadow-lg shadow-navy-900/15 transition focus:outline-none focus:ring-4 focus:ring-gold-500/25">
             Enregistrer le mot de passe
-            <svg class="w-4 h-4 text-gold-500 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+            <i class="fa-solid fa-arrow-right text-sm text-gold-500 transition-transform group-hover:translate-x-0.5" aria-hidden="true"></i>
         </button>
 
         <p class="text-center">

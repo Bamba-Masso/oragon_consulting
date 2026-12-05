@@ -26,7 +26,7 @@ class MyTasksTest extends TestCase
     {
         $accountant = User::factory()->withRole('comptable')->create();
         $colleague = User::factory()->withRole('comptable')->create();
-        $folder = Folder::factory()->assignedTo($accountant)->assignedTo($colleague)->create();
+        $folder = Folder::factory()->inProgress()->assignedTo($accountant)->assignedTo($colleague)->create();
         Task::factory()->for($folder)->assignedTo($accountant)->create(['title' => 'Saisie des achats']);
         Task::factory()->for($folder)->assignedTo($colleague)->create(['title' => 'Lettrage des clients']);
 
@@ -42,7 +42,7 @@ class MyTasksTest extends TestCase
     public function test_the_search_looks_into_the_task_and_its_folder(): void
     {
         $accountant = User::factory()->withRole('comptable')->create();
-        $folder = Folder::factory()->assignedTo($accountant)->create(['title' => 'Bilan annuel']);
+        $folder = Folder::factory()->inProgress()->assignedTo($accountant)->create(['title' => 'Bilan annuel']);
         Task::factory()->for($folder)->assignedTo($accountant)->create(['title' => 'Saisie des achats']);
         Task::factory()->for(Folder::factory()->assignedTo($accountant))->assignedTo($accountant)->create(['title' => 'Déclaration de TVA']);
 
@@ -181,7 +181,7 @@ class MyTasksTest extends TestCase
     public function test_a_collaborator_without_the_right_to_update_tasks_only_reads_the_checklist(): void
     {
         $auditor = User::factory()->withRole('auditeur')->create();
-        $folder = Folder::factory()->assignedTo($auditor)->create();
+        $folder = Folder::factory()->inProgress()->assignedTo($auditor)->create();
         $task = Task::factory()->for($folder)->assignedTo($auditor)->create();
         $item = $task->checklistItems()->create(['label' => 'Point à contrôler', 'order' => 1]);
 
@@ -205,7 +205,7 @@ class MyTasksTest extends TestCase
     private function assignedTask(): array
     {
         $accountant = User::factory()->withRole('comptable')->create();
-        $folder = Folder::factory()->assignedTo($accountant)->create();
+        $folder = Folder::factory()->inProgress()->assignedTo($accountant)->create();
 
         return [$accountant, Task::factory()->for($folder)->assignedTo($accountant)->create()];
     }

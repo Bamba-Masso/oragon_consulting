@@ -26,7 +26,7 @@ class TaskStatusTest extends TestCase
         $this->withoutVite();
 
         $this->accountant = User::factory()->withRole('comptable')->create();
-        $this->folder = Folder::factory()->assignedTo($this->accountant)->create();
+        $this->folder = Folder::factory()->inProgress()->assignedTo($this->accountant)->create();
         $this->task = Task::factory()->for($this->folder)->assignedTo($this->accountant)->create();
     }
 
@@ -50,6 +50,46 @@ class TaskStatusTest extends TestCase
         $this->task->refresh();
         $this->assertSame(Task::statusId(Task::COMPLETED), $this->task->status_id);
         $this->assertNotNull($this->task->completed_at);
+    }
+
+    public function test_nothing_can_be_done_on_the_tasks_of_a_folder_not_yet_started(): void
+    {
+        $this->folder->update(['status_id' => Folder::statusId(Folder::PENDING)]);
+        $item = $this->task->checklistItems()->create(['label' => 'Relevés de mars', 'order' => 1]);
+        $administrator = User::factory()->withRole('administrateur')->create();
+        $this->folder->assignees()->attach($administrator);
+
+        $this->actingAs($this->accountant, 'cabinet')
+            ->get(route('folder.tasks'))
+            ->assertSee('Dossier pas encore démarré')
+            ->assertDontSee('action="'.route('cabinet.tasks.start', $this->task).'"', false)
+            ->assertDontSee('action="'.route('cabinet.tasks.cancel', $this->task).'"', false);
+
+        $this->actingAs($this->accountant, 'cabinet')
+            ->get(route('folder.tasks.show', $this->task))
+            ->assertSee('n\'a pas encore démarré', false)
+            ->assertDontSee(route('cabinet.tasks.checklist-items.store', $this->task))
+            ->assertDontSee(route('cabinet.tasks.comments.store', $this->task));
+
+        foreach ([$this->accountant, $administrator] as $collaborator) {
+            foreach (['cabinet.tasks.start', 'cabinet.tasks.complete', 'cabinet.tasks.cancel'] as $route) {
+                $this->actingAs($collaborator, 'cabinet')->patch(route($route, $this->task))->assertForbidden();
+            }
+        }
+
+        $this->actingAs($this->accountant, 'cabinet')
+            ->post(route('cabinet.tasks.checklist-items.store', $this->task), ['label' => 'Nouveau point'])
+            ->assertForbidden();
+        $this->actingAs($this->accountant, 'cabinet')
+            ->patch(route('cabinet.tasks.checklist-items.completion', [$this->task, $item]))
+            ->assertForbidden();
+        $this->actingAs($this->accountant, 'cabinet')
+            ->post(route('cabinet.tasks.comments.store', $this->task), ['content' => 'Un commentaire'])
+            ->assertForbidden();
+
+        $this->assertSame(Task::statusId(Task::PENDING), $this->task->refresh()->status_id);
+        $this->assertSame(1, $this->task->checklistItems()->count());
+        $this->assertSame(0, $this->task->comments()->count());
     }
 
     public function test_a_completed_or_cancelled_task_cannot_be_reopened(): void

@@ -4,6 +4,7 @@ use App\Http\Controllers\Client\DashboardController;
 use App\Http\Controllers\Client\DocumentController;
 use App\Http\Controllers\Client\DocumentRequestController;
 use App\Http\Controllers\Client\FolderController;
+use App\Http\Controllers\Client\OrganizationController;
 use App\Http\Controllers\Client\ProfileController;
 use App\Http\Controllers\DocumentRequestMessageController;
 use App\Http\Controllers\NotificationController;
@@ -15,6 +16,13 @@ Route::controller(ProfileController::class)->prefix('profile')->name('client.pro
     Route::get('/', 'show');
     Route::put('/', 'update')->name('.update');
     Route::put('password', 'updatePassword')->name('.password');
+});
+
+Route::controller(OrganizationController::class)->prefix('organization')->name('client.organization')->group(function () {
+    Route::get('/', 'show');
+    Route::get('stamp', 'stamp')->name('.stamp');
+    Route::put('stamp', 'updateStamp')->name('.stamp.update');
+    Route::delete('stamp', 'destroyStamp')->name('.stamp.destroy');
 });
 
 Route::get('document-requests', [DocumentRequestController::class, 'index'])->name('client.document-requests.index');

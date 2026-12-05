@@ -7,7 +7,7 @@
         <form method="GET" action="{{ route('folder.tasks') }}" class="flex gap-3 w-full">
             <label for="search" class="sr-only">Rechercher</label>
             <div class="relative flex-1">
-                <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg>
+                <i class="fa-solid fa-magnifying-glass text-sm absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true"></i>
                 <input type="search" id="search" name="search" value="{{ $search }}" placeholder="Rechercher une tâche…"
                     class="block w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-gold-600 focus:outline-none focus:ring-4 focus:ring-gold-500/15 transition">
             </div>
@@ -40,6 +40,9 @@
                             <tr class="hover:bg-slate-50/60 transition">
                                 <td class="px-5 py-3">
                                     <a href="{{ route('folder.tasks.show', $task) }}" class="block font-medium text-navy-900 truncate hover:text-gold-700 transition">{{ $task->title }}</a>
+                                    @if ($task->folder->hasStatus(App\Models\Folder::PENDING))
+                                        <p class="text-xs text-slate-400">Dossier pas encore démarré</p>
+                                    @endif
                                 </td>
                                 <td class="hidden sm:table-cell px-3 py-3">
                                     @if ($task->priority)
@@ -69,7 +72,7 @@
                                                 @method('PATCH')
                                                 <button type="submit" title="Démarrer" aria-label="Démarrer la tâche {{ $task->title }}"
                                                     class="p-2 rounded-lg text-slate-400 hover:bg-blue-50 hover:text-blue-600 transition">
-                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 0 1 0 1.972l-11.54 6.347a1.125 1.125 0 0 1-1.667-.986V5.653Z"/></svg>
+                                                    <i class="fa-solid fa-play text-sm" aria-hidden="true"></i>
                                                 </button>
                                             </form>
                                         @endcan
@@ -79,7 +82,7 @@
                                                 @method('PATCH')
                                                 <button type="submit" title="Terminer" aria-label="Terminer la tâche {{ $task->title }}"
                                                     class="p-2 rounded-lg text-slate-400 hover:bg-emerald-50 hover:text-emerald-600 transition">
-                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
+                                                    <i class="fa-solid fa-check text-sm" aria-hidden="true"></i>
                                                 </button>
                                             </form>
                                         @endcan
@@ -89,13 +92,13 @@
                                                 @method('PATCH')
                                                 <button type="submit" title="Annuler" aria-label="Annuler la tâche {{ $task->title }}"
                                                     class="p-2 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 transition">
-                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 0 0 5.636 5.636m12.728 12.728A9 9 0 0 1 5.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+                                                    <i class="fa-solid fa-ban text-sm" aria-hidden="true"></i>
                                                 </button>
                                             </form>
                                         @endcan
                                         <a href="{{ route('folder.tasks.show', $task) }}" title="Voir" aria-label="Voir la tâche {{ $task->title }}"
                                             class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-navy-900 transition">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>
+                                            <i class="fa-regular fa-eye text-sm" aria-hidden="true"></i>
                                         </a>
                                     </div>
                                 </td>

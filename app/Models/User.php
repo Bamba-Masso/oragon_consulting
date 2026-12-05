@@ -36,6 +36,22 @@ class User extends Authenticatable
     public const GUARD = 'cabinet';
 
     /**
+     * Disque privé de la signature : l'image n'est servie qu'à son propriétaire.
+     */
+    public const SIGNATURE_DISK = 'local';
+
+    public const SIGNATURE_DIRECTORY = 'user-signatures';
+
+    /**
+     * Pas de signature tant que le collaborateur n'en a pas déposé.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'signature_path' => null,
+    ];
+
+    /**
      * Guard utilisé par spatie/laravel-permission pour les rôles et permissions.
      */
     protected string $guard_name = self::GUARD;

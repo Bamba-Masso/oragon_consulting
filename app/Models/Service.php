@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\ServiceFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/**
+ * Service du catalogue du cabinet (comptabilité, fiscalité…), souscrit dans les contrats des entreprises.
+ */
+#[Fillable(['name', 'description'])]
+class Service extends Model
+{
+    /** @use HasFactory<ServiceFactory> */
+    use HasFactory, HasUuids;
+
+    /**
+     * Souscriptions de ce service dans les contrats, en cours ou arrêtées.
+     *
+     * @return HasMany<ContractService, $this>
+     */
+    public function contractServices(): HasMany
+    {
+        return $this->hasMany(ContractService::class);
+    }
+}

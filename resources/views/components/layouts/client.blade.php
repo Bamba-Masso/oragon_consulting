@@ -24,6 +24,7 @@
         @if ($user->can('view-documents'))
             <x-nav-link :href="route('client.documents.index')" :active="request()->routeIs('client.documents.*')" icon="document">Documents</x-nav-link>
         @endif
+        <x-nav-link :href="route('client.organization')" :active="request()->routeIs('client.organization*')" icon="building">Mon entreprise</x-nav-link>
     </x-slot:navigation>
 
     {{ $slot }}

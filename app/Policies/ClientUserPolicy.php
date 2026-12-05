@@ -31,6 +31,14 @@ class ClientUserPolicy
     }
 
     /**
+     * Renvoyer les identifiants (nouveau mot de passe temporaire) à un compte actif.
+     */
+    public function resendCredentials(User|ClientUser $user, ClientUser $clientUser): bool
+    {
+        return $clientUser->is_active && $this->update($user, $clientUser);
+    }
+
+    /**
      * Désactiver l'accès : l'utilisateur ne peut plus se connecter au portail.
      */
     public function lock(User|ClientUser $user, ClientUser $clientUser): bool

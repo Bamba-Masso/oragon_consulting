@@ -6,11 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Profil du collaborateur connecté : consultation, coordonnées et mot de passe.
+ * Profil du collaborateur connecté : consultation, coordonnées, mot de passe et signature.
  * L'e-mail et le nom d'utilisateur servent d'identifiants : seul l'administrateur les modifie.
  */
 class ProfileController extends Controller
@@ -56,5 +58,58 @@ class ProfileController extends Controller
         $request->user(User::GUARD)->update(['password' => $validated['password']]);
 
         return to_route('cabinet.profile')->with('status', 'Votre mot de passe a été modifié.');
+    }
+
+    /**
+     * Image de la signature du collaborateur connecté, servie depuis le disque privé.
+     */
+    public function signature(Request $request): StreamedResponse
+    {
+        $signaturePath = $request->user(User::GUARD)->signature_path;
+
+        abort_unless($signaturePath !== null && Storage::disk(User::SIGNATURE_DISK)->exists($signaturePath), 404);
+
+        return Storage::disk(User::SIGNATURE_DISK)->response($signaturePath, null, ['Cache-Control' => 'private, no-store']);
+    }
+
+    /**
+     * Dépose ou remplace la signature. L'ancien fichier n'est supprimé qu'une fois le nouveau enregistré.
+     */
+    public function updateSignature(Request $request): RedirectResponse
+    {
+        $request->validateWithBag('signature', [
+            'signature' => ['required', 'image', 'mimes:png,jpg,jpeg', 'max:2048'],
+        ], [
+            'signature.required' => 'Choisissez l\'image de votre signature.',
+            'signature.image' => 'La signature doit être une image.',
+            'signature.mimes' => 'La signature doit être au format PNG ou JPG.',
+            'signature.max' => 'L\'image de la signature ne doit pas dépasser 2 Mo.',
+        ]);
+
+        $user = $request->user(User::GUARD);
+        $previousSignaturePath = $user->signature_path;
+
+        $user->forceFill([
+            'signature_path' => $request->file('signature')->store(User::SIGNATURE_DIRECTORY, User::SIGNATURE_DISK),
+        ])->save();
+
+        if ($previousSignaturePath !== null) {
+            Storage::disk(User::SIGNATURE_DISK)->delete($previousSignaturePath);
+        }
+
+        return to_route('cabinet.profile')->with('status', 'Votre signature a été enregistrée.');
+    }
+
+    public function destroySignature(Request $request): RedirectResponse
+    {
+        $user = $request->user(User::GUARD);
+
+        if ($user->signature_path !== null) {
+            Storage::disk(User::SIGNATURE_DISK)->delete($user->signature_path);
+
+            $user->forceFill(['signature_path' => null])->save();
+        }
+
+        return to_route('cabinet.profile')->with('status', 'Votre signature a été supprimée.');
     }
 }

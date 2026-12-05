@@ -1,14 +1,18 @@
 {{--
     E-mail d'ouverture d'un compte (utilisateur du portail client ou collaborateur du cabinet).
-    Variables : $account, $spaceLabel, $introduction, $loginUrl, $temporaryPassword, $buttonLabel, $showUsername.
+    Sert aussi au renvoi des identifiants (nouveau mot de passe temporaire).
+    Variables : $account, $spaceLabel, $introduction, $loginUrl, $temporaryPassword, $buttonLabel, $showUsername, $heading (facultatif).
     Styles en ligne et mise en page en tableaux : la plupart des messageries ignorent les feuilles de style.
 --}}
+@php
+    $heading ??= 'Bienvenue sur Oragon Consulting';
+@endphp
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bienvenue sur Oragon Consulting</title>
+    <title>{{ $heading }}</title>
 </head>
 <body style="margin:0; padding:0; background-color:#f1f5f9; font-family:'Segoe UI', Helvetica, Arial, sans-serif; color:#334155;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f1f5f9; padding:32px 16px;">
@@ -29,7 +33,7 @@
                     <tr>
                         <td style="background-color:#0f172a; padding:28px 32px;">
                             <p style="margin:0; font-size:11px; font-weight:600; letter-spacing:2px; text-transform:uppercase; color:#f59e0b;">{{ $spaceLabel }}</p>
-                            <p style="margin:8px 0 0; font-size:20px; font-weight:700; color:#ffffff;">Bienvenue sur Oragon Consulting</p>
+                            <p style="margin:8px 0 0; font-size:20px; font-weight:700; color:#ffffff;">{{ $heading }}</p>
                         </td>
                     </tr>
 

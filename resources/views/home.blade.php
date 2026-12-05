@@ -38,19 +38,19 @@
                     @auth('client')
                         <a href="{{ route('client.dashboard') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
                             <span>Mon Espace Client</span>
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                            <i class="fa-solid fa-arrow-right text-sm" aria-hidden="true"></i>
                         </a>
                     @elseauth('cabinet')
                         <a href="{{ route('cabinet.dashboard') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold shadow-sm transition">
                             <span>Tableau de bord Cabinet</span>
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                            <i class="fa-solid fa-arrow-right text-sm" aria-hidden="true"></i>
                         </a>
                     @else
                         <!-- Dropdown Flowbite : choix de l'espace de connexion -->
                         <button id="loginDropdownButton" data-dropdown-toggle="loginDropdown" data-dropdown-placement="bottom-end" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold shadow-md shadow-navy-900/10 transition focus:outline-none focus:ring-4 focus:ring-navy-900/20">
-                            <svg class="w-4 h-4 text-gold-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                            <i class="fa-solid fa-lock text-sm text-gold-500" aria-hidden="true"></i>
                             <span>Se connecter</span>
-                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+                            <i class="fa-solid fa-chevron-down text-[10px]" aria-hidden="true"></i>
                         </button>
 
                         <div id="loginDropdown" class="z-50 hidden w-60 bg-white rounded-xl shadow-lg border border-slate-200/80">
@@ -75,7 +75,7 @@
                 <!-- Bouton Menu Mobile -->
                 <div class="md:hidden">
                     <button id="mobile-menu-btn" type="button" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100 focus:outline-none">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                        <i class="fa-solid fa-bars text-lg" aria-hidden="true"></i>
                     </button>
                 </div>
             </div>
@@ -211,6 +211,45 @@
     </section>
 
     <!-- =================================================================
+         BANDEAU DES ANNONCES (géré depuis l'espace collaborateur > Annonces)
+         Entre le Hero et « À propos » ; défile en continu, s'arrête au survol ou au clavier.
+    ================================================================== -->
+    @if ($announcements->isNotEmpty())
+        <section aria-label="Annonces" class="bg-white pt-14">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="announcement-ticker flex items-stretch rounded-2xl overflow-hidden bg-navy-900 text-white shadow-lg shadow-navy-900/10">
+                    <p class="shrink-0 flex items-center gap-2 bg-gold-500 px-4 py-3 text-xs font-bold uppercase tracking-wider text-navy-950">
+                        <i class="fa-solid fa-bullhorn" aria-hidden="true"></i>
+                        <span class="hidden sm:inline">Annonces</span>
+                    </p>
+                    <div class="announcement-viewport flex-1 overflow-hidden">
+                        <div class="announcement-track flex w-max" style="--announcement-duration: {{ max(20, $announcements->count() * 10) }}s">
+                            @foreach ([false, true] as $isCopy)
+                                <ul @class(['flex shrink-0 min-w-screen items-center', 'announcement-copy' => $isCopy]) @if ($isCopy) aria-hidden="true" @endif>
+                                    @foreach ($announcements as $announcement)
+                                        <li class="flex items-center gap-2 px-6 py-3 text-sm whitespace-nowrap">
+                                            <span class="w-1.5 h-1.5 shrink-0 rounded-full bg-gold-500" aria-hidden="true"></span>
+                                            @if ($announcement->link_url)
+                                                <a href="{{ $announcement->link_url }}" target="_blank" rel="noopener" class="hover:text-gold-500 transition" @if ($isCopy) tabindex="-1" @endif>
+                                                    <span class="font-semibold">{{ $announcement->title }}</span>
+                                                    @if ($announcement->content)<span class="text-white/70"> — {{ $announcement->content }}</span>@endif
+                                                </a>
+                                            @else
+                                                <span class="font-semibold">{{ $announcement->title }}</span>
+                                                @if ($announcement->content)<span class="text-white/70"> — {{ $announcement->content }}</span>@endif
+                                            @endif
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    @endif
+
+    <!-- =================================================================
          3. À PROPOS DU CABINET
     ================================================================== -->
     <section id="a-propos" class="py-20 bg-white">
@@ -278,7 +317,7 @@
                 <!-- Pôle 1 : Comptabilité -->
                 <div class="bg-white rounded-2xl p-8 border border-slate-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group">
                     <div class="w-14 h-14 rounded-2xl bg-navy-900 text-gold-500 flex items-center justify-center mb-6 group-hover:scale-110 transition">
-                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                        <i class="fa-solid fa-calculator text-xl" aria-hidden="true"></i>
                     </div>
                     <h3 class="text-xl font-bold text-navy-900 mb-3">Gestion Comptable</h3>
                     <p class="text-slate-600 text-sm leading-relaxed mb-4">
@@ -290,7 +329,7 @@
                 <!-- Pôle 2 : Fiscalité -->
                 <div class="bg-white rounded-2xl p-8 border border-slate-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group">
                     <div class="w-14 h-14 rounded-2xl bg-navy-900 text-gold-500 flex items-center justify-center mb-6 group-hover:scale-110 transition">
-                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
+                        <i class="fa-solid fa-receipt text-xl" aria-hidden="true"></i>
                     </div>
                     <h3 class="text-xl font-bold text-navy-900 mb-3">Conseil & Gestion Fiscale</h3>
                     <p class="text-slate-600 text-sm leading-relaxed mb-4">
@@ -302,7 +341,7 @@
                 <!-- Pôle 3 : Ingénierie Financière -->
                 <div class="bg-white rounded-2xl p-8 border border-slate-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group">
                     <div class="w-14 h-14 rounded-2xl bg-navy-900 text-gold-500 flex items-center justify-center mb-6 group-hover:scale-110 transition">
-                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                        <i class="fa-solid fa-chart-line text-xl" aria-hidden="true"></i>
                     </div>
                     <h3 class="text-xl font-bold text-navy-900 mb-3">Conseil Financier & Pilotage</h3>
                     <p class="text-slate-600 text-sm leading-relaxed mb-4">
@@ -314,7 +353,7 @@
                 <!-- Pôle 4 : Contrôle & Audit -->
                 <div class="bg-white rounded-2xl p-8 border border-slate-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group">
                     <div class="w-14 h-14 rounded-2xl bg-navy-900 text-gold-500 flex items-center justify-center mb-6 group-hover:scale-110 transition">
-                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                        <i class="fa-solid fa-shield-halved text-xl" aria-hidden="true"></i>
                     </div>
                     <h3 class="text-xl font-bold text-navy-900 mb-3">Contrôle Interne & Audit</h3>
                     <p class="text-slate-600 text-sm leading-relaxed mb-4">
@@ -326,7 +365,7 @@
                 <!-- Pôle 5 : Secrétariat & RH -->
                 <div class="bg-white rounded-2xl p-8 border border-slate-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group">
                     <div class="w-14 h-14 rounded-2xl bg-navy-900 text-gold-500 flex items-center justify-center mb-6 group-hover:scale-110 transition">
-                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        <i class="fa-solid fa-users text-xl" aria-hidden="true"></i>
                     </div>
                     <h3 class="text-xl font-bold text-navy-900 mb-3">Secrétariat Juridique & RH</h3>
                     <p class="text-slate-600 text-sm leading-relaxed mb-4">
@@ -348,7 +387,7 @@
                     <div class="pt-6 relative z-10">
                         <a href="#contact" class="w-full inline-flex justify-center items-center gap-2 px-5 py-3.5 rounded-xl bg-gold-600 hover:bg-gold-700 text-white font-bold text-sm transition">
                             <span>Demander un devis</span>
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                            <i class="fa-solid fa-arrow-right text-sm" aria-hidden="true"></i>
                         </a>
                     </div>
                 </div>
@@ -524,6 +563,49 @@
         </div>
     </footer>
 
+    <!-- =================================================================
+         FICHE D'ANNONCE FLOTTANTE : fixée en bas à droite pendant le défilement de la page.
+         Affichée par le script ci-dessous (masquée si le visiteur l'a fermée pendant sa visite).
+    ================================================================== -->
+    @if ($announcements->isNotEmpty())
+        <aside id="announcement-popup" aria-label="Annonce" data-announcements-key="{{ $announcements->pluck('id')->join(',') }}"
+            class="hidden fixed bottom-4 left-4 right-4 sm:left-auto sm:w-96 z-40 rounded-2xl bg-navy-900 text-white shadow-2xl shadow-navy-950/30 ring-1 ring-white/10">
+            <button type="button" data-announcement-close aria-label="Fermer l'annonce"
+                class="absolute top-3 right-3 w-7 h-7 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition focus:outline-none focus:ring-2 focus:ring-gold-500">
+                <i class="fa-solid fa-xmark text-xs" aria-hidden="true"></i>
+            </button>
+
+            @foreach ($announcements as $announcement)
+                <div data-announcement-slide @class(['flex gap-4 p-5 pr-12', 'hidden' => ! $loop->first])>
+                    <span class="w-10 h-10 shrink-0 flex items-center justify-center rounded-full bg-gold-500 text-navy-950">
+                        <i class="fa-solid fa-bullhorn" aria-hidden="true"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <p class="font-bold leading-snug">{{ $announcement->title }}</p>
+                        @if ($announcement->content)
+                            <p class="mt-1 text-sm text-white/75 leading-relaxed">{{ $announcement->content }}</p>
+                        @endif
+                        @if ($announcement->link_url)
+                            <a href="{{ $announcement->link_url }}" target="_blank" rel="noopener"
+                                class="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-gold-500 hover:text-gold-600 transition">
+                                En savoir plus <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
+                            </a>
+                        @endif
+                    </div>
+                </div>
+            @endforeach
+
+            @if ($announcements->count() > 1)
+                <div class="flex justify-center gap-1.5 pb-4">
+                    @foreach ($announcements as $announcement)
+                        <button type="button" data-announcement-dot aria-label="Annonce {{ $loop->iteration }} sur {{ $loop->count }}"
+                            class="w-2 h-2 rounded-full bg-white/30 transition"></button>
+                    @endforeach
+                </div>
+            @endif
+        </aside>
+    @endif
+
     <!-- Script Menu Mobile -->
     <script>
         document.getElementById('mobile-menu-btn').addEventListener('click', function () {
@@ -555,6 +637,70 @@
 
             document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
         });
+
+        // Fiche d'annonce flottante : apparaît peu après l'arrivée, passe d'une annonce à l'autre toutes les 7 secondes
+        // (sauf au survol), et reste fermée pour la visite une fois fermée. De nouvelles annonces la font réapparaître.
+        (function () {
+            const popup = document.getElementById('announcement-popup');
+
+            if (! popup) {
+                return;
+            }
+
+            const storageKey = 'oragon-announcement-closed';
+            const announcementsKey = popup.dataset.announcementsKey;
+
+            try {
+                if (sessionStorage.getItem(storageKey) === announcementsKey) {
+                    return;
+                }
+            } catch (error) {
+                // Stockage indisponible (navigation privée stricte) : la fiche s'affiche simplement.
+            }
+
+            const slides = popup.querySelectorAll('[data-announcement-slide]');
+            const dots = popup.querySelectorAll('[data-announcement-dot]');
+            let current = 0;
+            let paused = false;
+
+            const show = (index) => {
+                current = index;
+                slides.forEach((slide, i) => slide.classList.toggle('hidden', i !== index));
+                dots.forEach((dot, i) => {
+                    dot.classList.toggle('bg-gold-500', i === index);
+                    dot.classList.toggle('bg-white/30', i !== index);
+                    dot.setAttribute('aria-current', i === index ? 'true' : 'false');
+                });
+            };
+
+            dots.forEach((dot, i) => dot.addEventListener('click', () => show(i)));
+            popup.addEventListener('mouseenter', () => paused = true);
+            popup.addEventListener('mouseleave', () => paused = false);
+
+            if (slides.length > 1 && ! window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                setInterval(() => {
+                    if (! paused) {
+                        show((current + 1) % slides.length);
+                    }
+                }, 7000);
+            }
+
+            popup.querySelector('[data-announcement-close]').addEventListener('click', () => {
+                popup.classList.add('hidden');
+
+                try {
+                    sessionStorage.setItem(storageKey, announcementsKey);
+                } catch (error) {
+                    // Stockage indisponible : la fiche réapparaîtra au prochain chargement.
+                }
+            });
+
+            show(0);
+            setTimeout(() => {
+                popup.classList.remove('hidden');
+                popup.classList.add('announcement-popup-in');
+            }, 800);
+        })();
     </script>
 </body>
 </html>

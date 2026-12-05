@@ -8,7 +8,7 @@
             <div class="flex justify-end">
                 <button type="button" data-modal-target="create-organization-modal" data-modal-toggle="create-organization-modal"
                     class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold transition focus:outline-none focus:ring-4 focus:ring-gold-500/25">
-                    <svg class="w-4 h-4 text-gold-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                    <i class="fa-solid fa-plus text-sm text-gold-500" aria-hidden="true"></i>
                     Nouvelle organisation
                 </button>
             </div>
@@ -19,7 +19,7 @@
         <form method="GET" action="{{ route('cabinet.organizations.index') }}" class="flex flex-col sm:flex-row gap-3 w-full">
             <label for="search" class="sr-only">Rechercher</label>
             <div class="relative flex-1">
-                <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg>
+                <i class="fa-solid fa-magnifying-glass text-sm absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true"></i>
                 <input type="search" id="search" name="search" value="{{ $search }}" placeholder="Raison sociale, RCCM, NCC, e-mail, ville…"
                     class="block w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-gold-600 focus:outline-none focus:ring-4 focus:ring-gold-500/15 transition">
             </div>
@@ -42,7 +42,7 @@
         <div>
             @if ($organizations->isEmpty())
                 <div class="bg-white rounded-2xl ring-1 ring-slate-200/70 px-6 py-16 text-center">
-                    <svg class="mx-auto w-10 h-10 text-slate-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21"/></svg>
+                    <i class="fa-regular fa-building text-3xl block text-slate-300" aria-hidden="true"></i>
                     <p class="mt-3 text-sm font-medium text-navy-900">Aucune organisation</p>
                     <p class="mt-1 text-sm text-slate-500">
                         {{ $search !== '' || $status !== '' ? 'Modifiez votre recherche ou vos filtres.' : 'Les organisations clientes apparaîtront ici.' }}

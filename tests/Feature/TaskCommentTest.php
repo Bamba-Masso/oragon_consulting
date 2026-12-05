@@ -142,7 +142,7 @@ class TaskCommentTest extends TestCase
     private function assignedTask(): array
     {
         $accountant = User::factory()->withRole('comptable')->create();
-        $folder = Folder::factory()->assignedTo($accountant)->create();
+        $folder = Folder::factory()->inProgress()->assignedTo($accountant)->create();
 
         return [$accountant, Task::factory()->for($folder)->assignedTo($accountant)->create()];
     }

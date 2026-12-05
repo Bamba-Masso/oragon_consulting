@@ -69,6 +69,23 @@ class ClientUser extends Authenticatable
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    /**
+     * Le compte ouvre l'espace client s'il est actif, que son organisation l'est aussi et que son contrat court encore.
+     */
+    public function canAccessClientSpace(): bool
+    {
+        return $this->is_active && (bool) $this->organization?->canAccessClientSpace();
+    }
+
+    /**
+     * Message affiché quand l'organisation n'a plus d'accès libre pour un compte actif de plus.
+     */
+    public static function limitReachedMessage(Organization $organization): string
+    {
+        return "{$organization->name} a atteint sa limite de {$organization->max_client_users} accès actifs à l'espace client. "
+            .'Désactivez un autre compte ou augmentez la limite sur la fiche de l\'organisation.';
+    }
+
     #[Scope]
     protected function active(Builder $query): void
     {

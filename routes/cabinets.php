@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Cabinet\AnnouncementController;
 use App\Http\Controllers\Cabinet\ClientUserController;
+use App\Http\Controllers\Cabinet\ContractServiceController;
 use App\Http\Controllers\Cabinet\DashboardController;
 use App\Http\Controllers\Cabinet\DocumentController;
 use App\Http\Controllers\Cabinet\FolderController;
@@ -10,6 +12,8 @@ use App\Http\Controllers\Cabinet\FolderTaskController;
 use App\Http\Controllers\Cabinet\OrganizationController;
 use App\Http\Controllers\Cabinet\ProfileController;
 use App\Http\Controllers\Cabinet\RequestController;
+use App\Http\Controllers\Cabinet\RoleController;
+use App\Http\Controllers\Cabinet\ServiceController;
 use App\Http\Controllers\Cabinet\TaskChecklistController;
 use App\Http\Controllers\Cabinet\TaskCommentController;
 use App\Http\Controllers\Cabinet\TaskController;
@@ -28,25 +32,54 @@ Route::controller(ProfileController::class)->prefix('profile')->name('cabinet.pr
     Route::get('/', 'show');
     Route::put('/', 'update')->name('.update');
     Route::put('password', 'updatePassword')->name('.password');
+    Route::get('signature', 'signature')->name('.signature');
+    Route::put('signature', 'updateSignature')->name('.signature.update');
+    Route::delete('signature', 'destroySignature')->name('.signature.destroy');
 });
 
 Route::patch('organizations/{organization}/activation', [OrganizationController::class, 'toggleActivation'])
     ->name('cabinet.organizations.activation');
+Route::get('organizations/{organization}/stamp', [OrganizationController::class, 'stamp'])
+    ->name('cabinet.organizations.stamp');
+Route::post('organizations/{organization}/contract-services', [ContractServiceController::class, 'store'])
+    ->name('cabinet.organizations.contract-services.store');
+Route::patch('organizations/{organization}/contract-services/{contractService}/end', [ContractServiceController::class, 'end'])
+    ->name('cabinet.organizations.contract-services.end');
 Route::resource('organizations', OrganizationController::class)
     ->except(['create'])
     ->names('cabinet.organizations');
 
 Route::patch('client-users/{client_user}/activation', [ClientUserController::class, 'toggleActivation'])
     ->name('cabinet.client-users.activation');
+Route::post('client-users/{client_user}/credentials', [ClientUserController::class, 'resendCredentials'])
+    ->middleware('throttle:10,1')
+    ->name('cabinet.client-users.credentials');
 Route::resource('client-users', ClientUserController::class)
     ->only(['index', 'store', 'show', 'update'])
     ->names('cabinet.client-users');
 
 Route::patch('users/{user}/activation', [UserController::class, 'toggleActivation'])
     ->name('cabinet.users.activation');
+Route::post('users/{user}/credentials', [UserController::class, 'resendCredentials'])
+    ->middleware('throttle:10,1')
+    ->name('cabinet.users.credentials');
 Route::resource('users', UserController::class)
     ->only(['index', 'store', 'show', 'update'])
     ->names('cabinet.users');
+
+Route::patch('announcements/{announcement}/activation', [AnnouncementController::class, 'toggleActivation'])
+    ->name('cabinet.announcements.activation');
+Route::resource('announcements', AnnouncementController::class)
+    ->only(['index', 'store', 'update', 'destroy'])
+    ->names('cabinet.announcements');
+
+Route::resource('services', ServiceController::class)
+    ->only(['index', 'store', 'update', 'destroy'])
+    ->names('cabinet.services');
+
+Route::resource('roles', RoleController::class)
+    ->only(['index', 'show', 'update'])
+    ->names('cabinet.roles');
 
 Route::resource('folders', FolderController::class)
     ->only(['index', 'store', 'show', 'update', 'destroy'])
@@ -66,6 +99,8 @@ Route::scopeBindings()->group(function () {
         ->name('cabinet.folders.tasks.destroy');
 });
 Route::get('my_tasks', [TaskController::class, 'index'])->name('folder.tasks');
+Route::get('taches', [TaskController::class, 'allTasks'])->name('tasks');
+Route::patch('tasks/{task}/reasign', [TaskController::class, 'reasign'])->name('cabinet.tasks.reasign');
 Route::get('task/{task}', [TaskController::class, 'show'])->name('folder.tasks.show');
 
 Route::patch('tasks/{task}/start', [TaskStatusController::class, 'start'])->name('cabinet.tasks.start');

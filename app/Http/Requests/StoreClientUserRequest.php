@@ -4,9 +4,11 @@ namespace App\Http\Requests;
 
 use App\Models\ClientUser;
 use App\Models\Organization;
+use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 /**
  * Création d'un utilisateur du portail client. Le nom d'utilisateur et le mot de passe
@@ -32,6 +34,28 @@ class StoreClientUserRequest extends FormRequest
         return [
             'organization_id' => ['required', 'uuid', Rule::exists(Organization::class, 'id')->whereNull('deleted_at')],
             ...$this->clientUserRules(),
+        ];
+    }
+
+    /**
+     * Refuse le nouveau compte quand tous les accès autorisés de l'organisation sont occupés.
+     *
+     * @return array<int, Closure>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                if ($validator->errors()->has('organization_id')) {
+                    return;
+                }
+
+                $organization = Organization::find($this->input('organization_id'));
+
+                if ($organization?->hasReachedClientUsersLimit()) {
+                    $validator->errors()->add('organization_id', ClientUser::limitReachedMessage($organization));
+                }
+            },
         ];
     }
 

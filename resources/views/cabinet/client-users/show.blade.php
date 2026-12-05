@@ -4,7 +4,7 @@
         {{-- Retour et actions --}}
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <a href="{{ route('cabinet.client-users.index') }}" class="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-navy-900 transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5"/></svg>
+                <i class="fa-solid fa-chevron-left text-sm" aria-hidden="true"></i>
                 Utilisateurs clients
             </a>
 

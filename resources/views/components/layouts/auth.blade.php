@@ -17,6 +17,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>{{ $title }} — {{ config('app.name', 'Cabinet Conseil & Expertise') }}</title>
+    <script src="https://kit.fontawesome.com/55f637bece.js" crossorigin="anonymous"></script>
 
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -52,7 +53,7 @@
         </div>
 
         <p class="mt-8 flex items-center gap-2 text-xs text-slate-400">
-            <svg class="w-3.5 h-3.5 text-gold-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            <i class="fa-solid fa-lock text-xs text-gold-600" aria-hidden="true"></i>
             Connexion sécurisée · © {{ date('Y') }} {{ config('app.name', 'Cabinet Conseil & Expertise') }}
         </p>
 

@@ -20,6 +20,8 @@ class FolderPolicy
 
     public const CLOSED_FOLDER_MESSAGE = 'Ce dossier est terminé : plus aucune action n\'est possible.';
 
+    public const NOT_STARTED_FOLDER_MESSAGE = 'Ce dossier n\'a pas encore démarré : ses tâches ne peuvent pas encore être traitées.';
+
     /**
      * Accès à la liste des dossiers (à filtrer avec Folder::visibleTo()).
      */

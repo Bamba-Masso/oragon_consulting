@@ -16,7 +16,7 @@
 <section class="bg-white rounded-2xl ring-1 ring-slate-200/70 overflow-hidden">
     <header class="flex items-center justify-between gap-3 px-6 py-4 bg-linear-to-r from-slate-50 to-slate-100 border-b-2 border-navy-900">
         <h3 class="flex items-center gap-2 text-base font-semibold text-navy-900">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.444 3 12c0 2.104.859 4.023 2.273 5.48.432.447.74 1.04.586 1.641a4.483 4.483 0 0 1-.923 1.785A5.969 5.969 0 0 0 6 21c1.282 0 2.47-.402 3.445-1.087.81.22 1.668.337 2.555.337Z"/></svg>
+            <i class="fa-regular fa-comment text-base" aria-hidden="true"></i>
             Discussion
         </h3>
         @if ($isOpen && $documentRequest->messages->isNotEmpty())
@@ -56,7 +56,7 @@
                                     <li>
                                         <a href="{{ route($downloadRoute, [$documentRequest, $attachment]) }}"
                                             class="inline-flex items-center gap-1.5 max-w-xs rounded-lg ring-1 ring-slate-200 px-2.5 py-1.5 text-xs text-navy-900 hover:bg-slate-50 transition">
-                                            <svg class="w-3.5 h-3.5 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m18.375 12.739-7.693 7.693a4.5 4.5 0 0 1-6.364-6.364l10.94-10.94A3 3 0 1 1 19.5 7.372L8.552 18.32m.009-.01-.01.01m5.699-9.941-7.81 7.81a1.5 1.5 0 0 0 2.112 2.13"/></svg>
+                                            <i class="fa-solid fa-paperclip text-xs shrink-0 text-slate-400" aria-hidden="true"></i>
                                             <span class="truncate">{{ $attachment->file_name }}</span>
                                             <span class="shrink-0 text-slate-400">{{ Illuminate\Support\Number::fileSize($attachment->file_size) }}</span>
                                         </a>

@@ -1,6 +1,7 @@
 {{--
     Page « Mon profil » commune aux deux espaces (cabinet et client).
     Chaque espace fournit ses routes, son badge (rôle ou organisation) et ses informations complémentaires.
+    Le slot accueille des sections propres à l'espace, affichées après le mot de passe.
 --}}
 @props([
     'user',
@@ -170,5 +171,8 @@
             </div>
         </form>
     </section>
+
+    {{-- Sections propres à l'espace (ex. : signature du collaborateur) --}}
+    {{ $slot }}
 
 </div>

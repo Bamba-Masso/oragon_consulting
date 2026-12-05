@@ -37,6 +37,8 @@ class PermissionSeeder extends Seeder
         'anomalies' => ['review', 'resolve'],
         'dashboards' => ['export'],
         'audit' => ['export'],
+        'announcements' => [],
+        'services' => [],
     ];
 
     /**

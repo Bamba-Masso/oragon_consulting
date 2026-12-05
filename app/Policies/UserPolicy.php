@@ -57,6 +57,17 @@ class UserPolicy
     }
 
     /**
+     * Renvoyer les identifiants (nouveau mot de passe temporaire) : à un compte actif, jamais le sien,
+     * et seulement si l'on peut modifier ce compte.
+     */
+    public function resendCredentials(User|ClientUser $user, User $collaborator): bool
+    {
+        return $collaborator->is_active
+            && ! $collaborator->is($user)
+            && $this->update($user, $collaborator);
+    }
+
+    /**
      * Désactiver un compte : jamais le sien.
      */
     public function lock(User|ClientUser $user, User $collaborator): bool

@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\ClientUser;
+use App\Models\Contract;
 use App\Models\Organization;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -49,6 +50,14 @@ class OrganizationSeeder extends Seeder
 
         $organization->updated_by = $administrator->id;
         $organization->save();
+
+        if (! $organization->contract()->exists()) {
+            $contract = $organization->contract()->make(['type' => Contract::OPEN_ENDED, 'starts_on' => today()]);
+            $contract->number = Contract::nextNumber();
+            $contract->created_by = $administrator->id;
+            $contract->updated_by = $administrator->id;
+            $contract->save();
+        }
 
         $clientUser = ClientUser::firstOrNew(['email' => self::DEMO_CLIENT_EMAIL]);
 

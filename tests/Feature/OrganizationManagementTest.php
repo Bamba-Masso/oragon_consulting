@@ -223,6 +223,9 @@ class OrganizationManagementTest extends TestCase
             'phone' => '+225 07 00 00 00 00',
             'address' => 'Cocody, Rue des Jardins',
             'city' => 'Abidjan',
+            'max_client_users' => '3',
+            'contract_type' => 'cdi',
+            'contract_starts_on' => '2026-01-01',
         ];
     }
 }

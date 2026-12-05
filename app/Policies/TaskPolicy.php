@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Models\ClientUser;
+use App\Models\Folder;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Auth\Access\Response;
@@ -39,7 +40,7 @@ class TaskPolicy
     }
 
     /**
-     * Commenter une tâche : il suffit de pouvoir la consulter, tant que le dossier n'est pas terminé.
+     * Commenter une tâche : il suffit de pouvoir la consulter, une fois le dossier démarré et tant qu'il n'est pas terminé.
      */
     public function comment(User|ClientUser $user, Task $task): Response
     {
@@ -47,6 +48,10 @@ class TaskPolicy
 
         if ($response->allowed() && $task->folder->isClosed()) {
             return Response::deny(FolderPolicy::CLOSED_FOLDER_MESSAGE);
+        }
+
+        if ($response->allowed() && $this->folderNotStarted($task)) {
+            return Response::deny(FolderPolicy::NOT_STARTED_FOLDER_MESSAGE);
         }
 
         return $response;
@@ -77,7 +82,8 @@ class TaskPolicy
     }
 
     /**
-     * Ajouter, cocher ou supprimer une sous-tâche : il faut pouvoir modifier la tâche dans son dossier.
+     * Ajouter, cocher ou supprimer une sous-tâche : il faut pouvoir modifier la tâche dans son dossier,
+     * et que le dossier ait démarré.
      */
     public function manageChecklist(User|ClientUser $user, Task $task): Response
     {
@@ -85,7 +91,13 @@ class TaskPolicy
             return Response::denyAsNotFound();
         }
 
-        return Gate::forUser($user)->inspect('updateTask', $task->folder);
+        $response = Gate::forUser($user)->inspect('updateTask', $task->folder);
+
+        if ($response->allowed() && $this->folderNotStarted($task)) {
+            return Response::deny(FolderPolicy::NOT_STARTED_FOLDER_MESSAGE);
+        }
+
+        return $response;
     }
 
     /**
@@ -117,8 +129,20 @@ class TaskPolicy
             return Response::deny(FolderPolicy::CLOSED_FOLDER_MESSAGE);
         }
 
+        if ($this->folderNotStarted($task)) {
+            return Response::deny(FolderPolicy::NOT_STARTED_FOLDER_MESSAGE);
+        }
+
         return $task->hasStatus(...$expectedStatuses)
             ? Response::allow()
             : Response::deny('Ce changement n\'est pas possible au statut actuel de la tâche.');
+    }
+
+    /**
+     * Le dossier de la tâche est encore « En attente » : on prépare les tâches, mais personne ne les traite.
+     */
+    private function folderNotStarted(Task $task): bool
+    {
+        return $task->folder->hasStatus(Folder::PENDING);
     }
 }

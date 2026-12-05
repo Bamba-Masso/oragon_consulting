@@ -71,7 +71,7 @@ class ClientUserController extends Controller
         ]);
     }
 
-       public function store(StoreClientUserRequest $request): RedirectResponse
+    public function store(StoreClientUserRequest $request): RedirectResponse
     {
         $input = Arr::except($request->validated(), 'avatar');
         $input['avatar_path'] = $request->file('avatar')?->store(self::AVATAR_DIRECTORY, 'public');
@@ -105,6 +105,38 @@ class ClientUserController extends Controller
     }
 
     /**
+     * Renvoie les identifiants : un nouveau mot de passe temporaire remplace l'ancien (qui n'est pas lisible en base).
+     * Si l'e-mail ne part pas, le changement est annulé : le compte garde son mot de passe actuel.
+     */
+    public function resendCredentials(ClientUser $clientUser): RedirectResponse
+    {
+        Gate::authorize('resendCredentials', $clientUser);
+
+        $temporaryPassword = Str::password(12, symbols: false);
+
+        try {
+            DB::transaction(function () use ($clientUser, $temporaryPassword): void {
+                $clientUser->forceFill([
+                    'password' => $temporaryPassword,
+                    'remember_token' => Str::random(60),
+                    'updated_by' => Auth::id(),
+                ])->save();
+
+                Mail::to($clientUser->email, $clientUser->full_name)
+                    ->send(new ClientAccessCredentials($clientUser, $temporaryPassword, isResent: true));
+            });
+        } catch (TransportExceptionInterface $exception) {
+            report($exception);
+
+            return back()->with('error',
+                "Les identifiants de {$clientUser->full_name} n'ont pas pu être envoyés : son mot de passe n'a pas changé. Vérifiez la configuration de la messagerie.");
+        }
+
+        return back()->with('status',
+            "De nouveaux identifiants ont été envoyés à {$clientUser->full_name} ({$clientUser->email}).");
+    }
+
+    /**
      * Fiche complète d'un utilisateur du portail.
      */
     public function show(ClientUser $clientUser): View
@@ -116,7 +148,6 @@ class ClientUserController extends Controller
         ]);
     }
 
-   
     public function update(UpdateClientUserRequest $request, ClientUser $clientUser): RedirectResponse
     {
         $clientUser->fill(Arr::except($request->validated(), 'avatar'));
@@ -162,6 +193,10 @@ class ClientUserController extends Controller
     public function toggleActivation(Request $request, ClientUser $clientUser): RedirectResponse
     {
         Gate::authorize($clientUser->is_active ? 'lock' : 'unlock', $clientUser);
+
+        if (! $clientUser->is_active && $clientUser->organization->hasReachedClientUsersLimit()) {
+            return back()->with('error', ClientUser::limitReachedMessage($clientUser->organization));
+        }
 
         $clientUser->is_active = ! $clientUser->is_active;
         $clientUser->updated_by = Auth::id();

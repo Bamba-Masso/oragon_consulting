@@ -66,7 +66,7 @@
             <button type="button" data-drawer-target="sidebar" data-drawer-toggle="sidebar" aria-controls="sidebar"
                 class="lg:hidden -ml-1 p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-navy-900 transition focus:outline-none">
                 <span class="sr-only">Ouvrir le menu</span>
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
+                <i class="fa-solid fa-bars text-lg" aria-hidden="true"></i>
             </button>
 
             <h1 class="text-lg font-bold tracking-tight text-navy-900 truncate">{{ $title }}</h1>
@@ -78,7 +78,7 @@
                     <span class="sr-only">Notifications{{ $unreadNotificationsCount > 0 ? " ({$unreadNotificationsCount} non lues)" : '' }}</span>
                     {{-- Le compteur est accroché au coin de l'icône (et non du bouton) pour rester bien placé --}}
                     <span class="relative block">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"/></svg>
+                        <i class="fa-regular fa-bell text-lg" aria-hidden="true"></i>
                         @if ($unreadNotificationsCount > 0)
                             <span class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full bg-red-600 ring-2 ring-white text-[10px] font-bold leading-none tabular-nums text-white" aria-hidden="true">{{ $unreadNotificationsCount > 9 ? '9+' : $unreadNotificationsCount }}</span>
                         @endif
@@ -133,7 +133,7 @@
                             <span class="block text-xs text-slate-500">{{ $subtitle }}</span>
                         @endif
                     </span>
-                    <svg class="hidden sm:block w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+                    <i class="fa-solid fa-chevron-down text-sm hidden sm:block text-slate-400" aria-hidden="true"></i>
                 </button>
 
                 <div id="userDropdown" class="z-50 hidden w-64 bg-white rounded-xl shadow-lg shadow-navy-900/5 ring-1 ring-slate-200/70 divide-y divide-slate-100">
@@ -144,7 +144,7 @@
                     @if ($profileRoute)
                         <div class="p-1.5">
                             <a href="{{ route($profileRoute) }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-50 hover:text-navy-900 transition">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"/></svg>
+                                <i class="fa-regular fa-user text-sm" aria-hidden="true"></i>
                                 Mon profil
                             </a>
                         </div>
@@ -152,7 +152,7 @@
                     <form method="POST" action="{{ route($logoutRoute) }}" class="p-1.5">
                         @csrf
                         <button type="submit" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-50 hover:text-red-600 transition">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9"/></svg>
+                            <i class="fa-solid fa-right-from-bracket text-sm" aria-hidden="true"></i>
                             Se déconnecter
                         </button>
                     </form>

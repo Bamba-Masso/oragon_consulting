@@ -20,7 +20,7 @@
             @if ($activeFoldersCount !== null)
                 <a href="{{ route('cabinet.folders.index') }}" class="{{ $tileClass }}">
                     <span class="{{ $iconClass }} bg-navy-900/5 text-navy-900">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z"/></svg>
+                        <i class="fa-regular fa-folder text-base" aria-hidden="true"></i>
                     </span>
                     <span class="min-w-0">
                         <span class="block text-2xl font-bold text-navy-900">{{ $activeFoldersCount }}</span>
@@ -35,7 +35,7 @@
             @if ($openTasksCount !== null)
                 <a href="{{ route('folder.tasks') }}" class="{{ $tileClass }}">
                     <span class="{{ $iconClass }} bg-navy-900/5 text-navy-900">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+                        <i class="fa-regular fa-circle-check text-base" aria-hidden="true"></i>
                     </span>
                     <span class="min-w-0">
                         <span class="block text-2xl font-bold text-navy-900">{{ $openTasksCount }}</span>
@@ -50,7 +50,7 @@
             @if ($pendingRequestsCount !== null)
                 <a href="{{ route('cabinet.document-requests.index') }}" class="{{ $tileClass }}">
                     <span class="{{ $iconClass }} bg-gold-500/15 text-gold-700">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 13.5h3.86a2.25 2.25 0 0 1 2.012 1.244l.256.512a2.25 2.25 0 0 0 2.013 1.244h3.218a2.25 2.25 0 0 0 2.013-1.244l.256-.512a2.25 2.25 0 0 1 2.013-1.244h3.859m-19.5.338V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18v-4.162c0-.224-.034-.447-.1-.661L19.24 5.338a2.25 2.25 0 0 0-2.15-1.588H6.911a2.25 2.25 0 0 0-2.15 1.588L2.35 13.177a2.25 2.25 0 0 0-.1.661Z"/></svg>
+                        <i class="fa-solid fa-inbox text-base" aria-hidden="true"></i>
                     </span>
                     <span class="min-w-0">
                         <span class="block text-2xl font-bold text-navy-900">{{ $pendingRequestsCount }}</span>
@@ -65,7 +65,7 @@
             @if ($documentsToSendCount !== null)
                 <a href="{{ route('cabinet.documents.index') }}" class="{{ $tileClass }}">
                     <span class="{{ $iconClass }} bg-emerald-50 text-emerald-700">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5"/></svg>
+                        <i class="fa-regular fa-paper-plane text-base" aria-hidden="true"></i>
                     </span>
                     <span class="min-w-0">
                         <span class="block text-2xl font-bold text-navy-900">{{ $documentsToSendCount }}</span>

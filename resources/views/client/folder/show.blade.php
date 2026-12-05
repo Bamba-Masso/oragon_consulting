@@ -2,7 +2,7 @@
     <div class="max-w-7xl mx-auto space-y-6">
 
         <a href="{{ route('client.folders.index') }}" class="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-navy-900 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5"/></svg>
+            <i class="fa-solid fa-chevron-left text-sm" aria-hidden="true"></i>
             Mes dossiers
         </a>
 
@@ -73,7 +73,7 @@
                                         @can('download', $document)
                                             <a href="{{ route('client.documents.download', $document) }}" title="Télécharger" aria-label="Télécharger {{ $document->name }}"
                                                 class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-navy-900 transition">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+                                                <i class="fa-solid fa-download text-sm" aria-hidden="true"></i>
                                             </a>
                                         @endcan
                                     </div>

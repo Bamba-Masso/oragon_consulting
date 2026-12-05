@@ -19,3 +19,39 @@
     --color-gold-600: #d97706;
     --color-gold-700: #b45309;
 }
+
+/*
+ * Bandeau des annonces de la page d'accueil : la liste est présente deux fois à la suite,
+ * un décalage de la moitié de la piste donne un défilement continu sans saut.
+ */
+@keyframes announcement-scroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+
+.announcement-track {
+    animation: announcement-scroll var(--announcement-duration, 30s) linear infinite;
+}
+
+.announcement-ticker:hover .announcement-track,
+.announcement-ticker:focus-within .announcement-track {
+    animation-play-state: paused;
+}
+
+/* Fiche d'annonce flottante : apparition en glissant vers le haut. */
+@keyframes announcement-popup-in {
+    from { opacity: 0; transform: translateY(1rem); }
+    to { opacity: 1; transform: none; }
+}
+
+.announcement-popup-in {
+    animation: announcement-popup-in 0.4s ease-out;
+}
+
+/* Animations réduites à la demande du visiteur : bandeau immobile, que l'on fait défiler soi-même. */
+@media (prefers-reduced-motion: reduce) {
+    .announcement-track { animation: none; }
+    .announcement-popup-in { animation: none; }
+    .announcement-copy { display: none; }
+    .announcement-viewport { overflow-x: auto; }
+}

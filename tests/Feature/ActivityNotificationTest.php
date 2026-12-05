@@ -131,6 +131,7 @@ class ActivityNotificationTest extends TestCase
 
     public function test_the_assignee_is_notified_of_a_comment_on_their_task_except_their_own(): void
     {
+        $this->folder->update(['status_id' => Folder::statusId(Folder::IN_PROGRESS)]);
         $task = Task::factory()->for($this->folder)->assignedTo($this->accountant)->create(['title' => 'Saisie des factures']);
 
         $this->actingAs($this->manager, 'cabinet')

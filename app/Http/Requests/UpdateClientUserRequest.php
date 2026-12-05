@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 
 /**
@@ -34,5 +35,15 @@ class UpdateClientUserRequest extends StoreClientUserRequest
     public function rules(): array
     {
         return $this->clientUserRules($this->route('client_user'));
+    }
+
+    /**
+     * La modification n'occupe pas d'accès supplémentaire : pas de contrôle de la limite.
+     *
+     * @return array<int, Closure>
+     */
+    public function after(): array
+    {
+        return [];
     }
 }

@@ -22,6 +22,9 @@
                 <x-nav-link :href="route('cabinet.folders.index')" :active="request()->routeIs('cabinet.folders.*')" icon="folder">Dossiers</x-nav-link>
             @endif
             @if ($user->can('view-tasks'))
+               <x-nav-link :href="route('tasks')" :active="request()->routeIs('tasks')" icon="tasks">Toutes les tâches</x-nav-link> 
+            @endif
+            @if ($user->can('view-tasks'))
                 <x-nav-link :href="route('folder.tasks')" :active="request()->routeIs('folder.tasks', 'folder.tasks.*')" icon="task">Mes tâches</x-nav-link>
             @endif
             @if ($user->can('view-document-requests'))
@@ -35,7 +38,7 @@
             @endif
         @endif
 
-        @if ($user->canAny(['view-organizations', 'view-client-users']))
+        @if ($user->canAny(['view-organizations', 'view-client-users', 'view-services']))
             <p class="px-3 pt-6 pb-2 text-[11px] font-semibold uppercase tracking-[0.15em] text-slate-400">Clients</p>
             @if ($user->can('view-organizations'))
                 <x-nav-link :href="route('cabinet.organizations.index')" :active="request()->routeIs('cabinet.organizations.*')" icon="building">Organisations</x-nav-link>
@@ -43,16 +46,24 @@
             @if ($user->can('view-client-users'))
                 <x-nav-link :href="route('cabinet.client-users.index')" :active="request()->routeIs('cabinet.client-users.*')" icon="users">Utilisateurs clients</x-nav-link>
             @endif
+            @can('viewAny', App\Models\Service::class)
+                <x-nav-link :href="route('cabinet.services.index')" :active="request()->routeIs('cabinet.services.*')" icon="briefcase">Services</x-nav-link>
+            @endcan
         @endif
 
-        @if ($user->canAny(['view-users', 'view-roles', 'view-audit']))
+        @can('viewAny', App\Models\Announcement::class)
+            <p class="px-3 pt-6 pb-2 text-[11px] font-semibold uppercase tracking-[0.15em] text-slate-400">Communication</p>
+            <x-nav-link :href="route('cabinet.announcements.index')" :active="request()->routeIs('cabinet.announcements.*')" icon="megaphone">Annonces</x-nav-link>
+        @endcan
+
+        @if ($user->canAny(['view-users', 'view-audit']) || $user->can('viewAny', App\Models\Role::class))
             <p class="px-3 pt-6 pb-2 text-[11px] font-semibold uppercase tracking-[0.15em] text-slate-400">Administration</p>
             @if ($user->can('view-users'))
                 <x-nav-link :href="route('cabinet.users.index')" :active="request()->routeIs('cabinet.users.*')" icon="users">Collaborateurs</x-nav-link>
             @endif
-            @if ($user->can('view-roles'))
-                <x-nav-link icon="shield">Rôles et permissions</x-nav-link>
-            @endif
+            @can('viewAny', App\Models\Role::class)
+                <x-nav-link :href="route('cabinet.roles.index')" :active="request()->routeIs('cabinet.roles.*')" icon="shield">Rôles et permissions</x-nav-link>
+            @endcan
             @if ($user->can('view-audit'))
                 <x-nav-link icon="clock">Journal d'audit</x-nav-link>
             @endif

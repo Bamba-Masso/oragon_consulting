@@ -2,11 +2,15 @@
 
 use App\Http\Controllers\Auth\ClientAuthController;
 use App\Http\Controllers\Auth\StaffAuthController;
+use App\Http\Middleware\EnsureClientSpaceIsAccessible;
+use App\Models\Announcement;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('home');
-});
+    return view('home', [
+        'announcements' => Announcement::query()->active()->latest()->get(['id', 'title', 'content', 'link_url']),
+    ]);
+})->name('home');
 
 Route::prefix('auth')->group(function () {
     Route::middleware('guest:client')->group(function () {
@@ -32,7 +36,7 @@ Route::prefix('auth')->group(function () {
     Route::post('Administration/logout', [StaffAuthController::class, 'logout'])->middleware('auth:cabinet')->name('cabinet.logout');
 });
 
-Route::prefix('clients')->middleware(['auth:client'])->group(function () {
+Route::prefix('clients')->middleware(['auth:client', EnsureClientSpaceIsAccessible::class])->group(function () {
     require __DIR__.'/clients.php';
 });
 

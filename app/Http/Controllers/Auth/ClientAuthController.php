@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\ClientUser;
+use App\Models\Contract;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -43,13 +44,15 @@ class ClientAuthController extends Controller
 
         $isAuthenticated = Auth::guard('client')->attemptWhen(
             [$field => $credentials['login'], 'password' => $credentials['password'], 'is_active' => true],
-            fn (ClientUser $clientUser): bool => (bool) $clientUser->organization?->is_active,
+            fn (ClientUser $clientUser): bool => (bool) $clientUser->organization?->canAccessClientSpace(),
             $request->boolean('remember'),
         );
 
         if (! $isAuthenticated) {
-            if ($this->isBlockedAccount($field, $credentials)) {
-                throw ValidationException::withMessages(['login' => self::BLOCKED_ACCOUNT_MESSAGE]);
+            $blockedAccountMessage = $this->blockedAccountMessage($field, $credentials);
+
+            if ($blockedAccountMessage !== null) {
+                throw ValidationException::withMessages(['login' => $blockedAccountMessage]);
             }
 
             $this->recordFailedLogin($request, 'client');
@@ -68,19 +71,24 @@ class ClientAuthController extends Controller
     }
 
     /**
-     * Bons identifiants, mais compte ou entreprise désactivé. Ne répond vrai qu'avec le bon mot de passe,
-     * pour ne pas révéler l'état d'un compte à quelqu'un qui ne le connaît pas.
+     * Bons identifiants, mais compte ou entreprise désactivé, ou contrat terminé : message expliquant le refus.
+     * Ne répond qu'avec le bon mot de passe, pour ne pas révéler l'état d'un compte à quelqu'un qui ne le connaît pas.
      *
      * @param  array{login: string, password: string}  $credentials
      */
-    private function isBlockedAccount(string $field, array $credentials): bool
+    private function blockedAccountMessage(string $field, array $credentials): ?string
     {
         $provider = Auth::guard('client')->getProvider();
         $clientUser = $provider->retrieveByCredentials([$field => $credentials['login']]);
 
-        return $clientUser instanceof ClientUser
-            && (! $clientUser->is_active || ! $clientUser->organization?->is_active)
-            && $provider->validateCredentials($clientUser, ['password' => $credentials['password']]);
+        if (! $clientUser instanceof ClientUser || $clientUser->canAccessClientSpace()
+            || ! $provider->validateCredentials($clientUser, ['password' => $credentials['password']])) {
+            return null;
+        }
+
+        return $clientUser->is_active && $clientUser->organization?->is_active
+            ? Contract::ENDED_MESSAGE
+            : self::BLOCKED_ACCOUNT_MESSAGE;
     }
 
     public function logout(Request $request): RedirectResponse

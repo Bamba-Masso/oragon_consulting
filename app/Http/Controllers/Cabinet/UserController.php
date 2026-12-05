@@ -74,7 +74,6 @@ class UserController extends Controller
         ]);
     }
 
-   
     public function store(StoreUserRequest $request): RedirectResponse
     {
         $input = Arr::except($request->validated(), ['avatar', 'role']);
@@ -105,6 +104,34 @@ class UserController extends Controller
 
         return to_route('cabinet.users.index')->with('status',
             "Le compte de {$collaborator->full_name} a été créé. Ses accès ont été envoyés à {$collaborator->email}.");
+    }
+
+    /**
+     * Renvoie les identifiants : un nouveau mot de passe temporaire remplace l'ancien (qui n'est pas lisible en base).
+     * Si l'e-mail ne part pas, le changement est annulé : le compte garde son mot de passe actuel.
+     */
+    public function resendCredentials(User $user): RedirectResponse
+    {
+        Gate::authorize('resendCredentials', $user);
+
+        $temporaryPassword = Str::password(12, symbols: false);
+
+        try {
+            DB::transaction(function () use ($user, $temporaryPassword): void {
+                $user->forceFill(['password' => $temporaryPassword, 'remember_token' => Str::random(60)])->save();
+
+                Mail::to($user->email, $user->full_name)
+                    ->send(new StaffAccessCredentials($user, $temporaryPassword, isResent: true));
+            });
+        } catch (TransportExceptionInterface $exception) {
+            report($exception);
+
+            return back()->with('error',
+                "Les identifiants de {$user->full_name} n'ont pas pu être envoyés : son mot de passe n'a pas changé. Vérifiez la configuration de la messagerie.");
+        }
+
+        return back()->with('status',
+            "De nouveaux identifiants ont été envoyés à {$user->full_name} ({$user->email}).");
     }
 
     /**

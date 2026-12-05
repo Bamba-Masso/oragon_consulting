@@ -5,13 +5,18 @@ namespace App\Http\Controllers\Cabinet;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreOrganizationRequest;
 use App\Http\Requests\UpdateOrganizationRequest;
+use App\Models\Contract;
 use App\Models\Folder;
 use App\Models\Organization;
+use App\Models\Service;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Gestion des organisations clientes par le cabinet.
@@ -50,6 +55,7 @@ class OrganizationController extends Controller
             'search' => $search,
             'status' => $status,
             'statusFilters' => self::STATUS_FILTERS,
+            'services' => Service::query()->orderBy('name')->pluck('name', 'id'),
         ]);
     }
 
@@ -58,23 +64,39 @@ class OrganizationController extends Controller
      */
     public function store(StoreOrganizationRequest $request): RedirectResponse
     {
-        $organization = new Organization($request->validated());
-        $organization->created_by = $request->user()->id;
-        $organization->updated_by = $request->user()->id;
-        $organization->save();
+        $organization = DB::transaction(function () use ($request): Organization {
+            $organization = new Organization($request->organizationAttributes());
+            $organization->created_by = $request->user()->id;
+            $organization->updated_by = $request->user()->id;
+            $organization->save();
+
+            $contract = $this->saveContract($organization, $request);
+
+            foreach ($request->serviceIds() as $serviceId) {
+                $contractService = $contract->contractServices()->make(['service_id' => $serviceId, 'starts_on' => $contract->starts_on]);
+                $contractService->created_by = $request->user()->id;
+                $contractService->save();
+            }
+
+            return $organization;
+        });
 
         return to_route('cabinet.organizations.show', $organization)
-            ->with('status', 'L\'organisation a été créée.');
+            ->with('status', "L'organisation a été créée avec le contrat n° {$organization->contract->number}.");
     }
 
     /**
-     * Fiche de l'organisation : ses utilisateurs du portail et les dossiers que le collaborateur peut voir.
+     * Fiche de l'organisation : son contrat et ses services, ses utilisateurs du portail
+     * et les dossiers que le collaborateur peut voir.
      */
     public function show(Request $request, Organization $organization): View
     {
         Gate::authorize('view', $organization);
 
-        $organization->load(['clientUsers' => fn ($query) => $query->orderBy('last_name')->orderBy('first_name')]);
+        $organization->load([
+            'clientUsers' => fn ($query) => $query->orderBy('last_name')->orderBy('first_name'),
+            'contract.contractServices' => fn ($query) => $query->with('service')->orderByRaw('ends_on is not null')->orderByDesc('starts_on'),
+        ]);
 
         $folders = $organization->folders()
             ->visibleTo($request->user())
@@ -86,7 +108,23 @@ class OrganizationController extends Controller
             'organization' => $organization,
             'folders' => $folders,
             'hiddenFoldersCount' => $organization->folders()->count() - $folders->count(),
+            'services' => Service::query()->orderBy('name')->pluck('name', 'id'),
         ]);
+    }
+
+    /**
+     * Cachet déposé par l'organisation depuis l'espace client, servi depuis le disque privé.
+     */
+    public function stamp(Organization $organization): StreamedResponse
+    {
+        Gate::authorize('view', $organization);
+
+        abort_unless(
+            $organization->stamp_path !== null && Storage::disk(Organization::STAMP_DISK)->exists($organization->stamp_path),
+            404,
+        );
+
+        return Storage::disk(Organization::STAMP_DISK)->response($organization->stamp_path, null, ['Cache-Control' => 'private, no-store']);
     }
 
     public function edit(Organization $organization): View
@@ -94,18 +132,38 @@ class OrganizationController extends Controller
         Gate::authorize('update', $organization);
 
         return view('cabinet.organizations.edit', [
-            'organization' => $organization,
+            'organization' => $organization->load('contract'),
         ]);
     }
 
     public function update(UpdateOrganizationRequest $request, Organization $organization): RedirectResponse
     {
-        $organization->fill($request->validated());
-        $organization->updated_by = $request->user()->id;
-        $organization->save();
+        DB::transaction(function () use ($request, $organization): void {
+            $organization->fill($request->organizationAttributes());
+            $organization->updated_by = $request->user()->id;
+            $organization->save();
+
+            $this->saveContract($organization, $request);
+        });
 
         return to_route('cabinet.organizations.show', $organization)
             ->with('status', 'Les informations de l\'organisation ont été enregistrées.');
+    }
+
+    /**
+     * Crée le contrat de l'organisation (son code est alors attribué) ou met à jour le contrat existant.
+     */
+    private function saveContract(Organization $organization, StoreOrganizationRequest $request): Contract
+    {
+        $contract = $organization->contract ?? $organization->contract()->make();
+        $contract->fill($request->contractAttributes());
+        $contract->created_by ??= $request->user()->id;
+        $contract->updated_by = $request->user()->id;
+        $contract->save();
+
+        $organization->setRelation('contract', $contract);
+
+        return $contract;
     }
 
     /**
