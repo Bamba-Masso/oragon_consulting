@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsActivity;
 use Database\Factories\FolderFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -33,7 +34,7 @@ use Illuminate\Support\Str;
 class Folder extends Model
 {
     /** @use HasFactory<FolderFactory> */
-    use HasFactory, HasUuids, SoftDeletes;
+    use HasFactory, HasUuids, RecordsActivity, SoftDeletes;
 
     /**
      * Types de mission proposés à la saisie (une autre valeur reste possible).
@@ -72,6 +73,14 @@ class Folder extends Model
      * Code du statut d'un dossier qui vient d'être ouvert.
      */
     public const INITIAL_STATUS = self::PENDING;
+
+    /**
+     * Référence et intitulé du dossier dans le journal d'audit.
+     */
+    public function activityLabel(): string
+    {
+        return "{$this->reference} — {$this->title}";
+    }
 
     /**
      * @return array<string, string>
@@ -213,6 +222,7 @@ class Folder extends Model
      */
     public function syncTeam(array $memberIds, ?string $managerId, User $assignedBy): void
     {
+        $previousTeam = $this->teamForActivityLog();
         $memberIds = collect($memberIds)->push($managerId)->filter()->unique()->values();
         $currentIds = $this->assignees()->pluck('users.id');
 
@@ -223,6 +233,47 @@ class Folder extends Model
         }
 
         $this->assignManager($managerId ? User::find($managerId) : null, $assignedBy);
+
+        $this->recordTeamChange($previousTeam);
+    }
+
+    /**
+     * Équipe du dossier en noms, pour le journal d'audit : à relever avant une modification de l'équipe.
+     *
+     * @return array{team: string|null, manager: string|null}
+     */
+    public function teamForActivityLog(): array
+    {
+        $members = $this->assignees()->orderBy('last_name')->orderBy('first_name')->get();
+
+        return [
+            'team' => $members->isEmpty() ? null : $members->map(fn (User $member): string => $member->full_name)->join(', '),
+            'manager' => $members->first(fn (User $member): bool => (bool) $member->pivot->is_manager)?->full_name,
+        ];
+    }
+
+    /**
+     * Journal d'audit : l'équipe est modifiée hors des champs du dossier, son changement est donc noté à part.
+     *
+     * @param  array{team: string|null, manager: string|null}  $previousTeam
+     */
+    public function recordTeamChange(array $previousTeam): void
+    {
+        $currentTeam = $this->teamForActivityLog();
+        $changedKeys = array_keys(array_filter($currentTeam, fn (?string $value, string $key): bool => $value !== $previousTeam[$key], ARRAY_FILTER_USE_BOTH));
+
+        if ($changedKeys === []) {
+            return;
+        }
+
+        activity($this->getTable())
+            ->performedOn($this)
+            ->event('updated')
+            ->withProperties([
+                'attributes' => array_intersect_key($currentTeam, array_flip($changedKeys)),
+                'old' => array_intersect_key($previousTeam, array_flip($changedKeys)),
+            ])
+            ->log('updated');
     }
 
     /**

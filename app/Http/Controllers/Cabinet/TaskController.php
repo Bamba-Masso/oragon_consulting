@@ -42,7 +42,7 @@ class TaskController extends Controller
 
     public function allTasks(Request $request): View
     {
-        Gate::authorize('viewAny', Task::class);
+        Gate::authorize('viewAll', Task::class);
         $search = $request->string('search')->trim()->toString();
         $tasks = Task::query()
             ->with(['status', 'priority', 'folder.status', 'folder.assignees', 'assignee'])

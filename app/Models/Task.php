@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsActivity;
 use Database\Factories\TaskFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -25,7 +26,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Task extends Model
 {
     /** @use HasFactory<TaskFactory> */
-    use HasFactory, HasUuids, SoftDeletes;
+    use HasFactory, HasUuids, RecordsActivity, SoftDeletes;
 
     /**
      * Parcours d'une tâche : En attente → En cours → Terminée, ou Annulée.
@@ -43,6 +44,14 @@ class Task extends Model
      * Code du statut (type « tâche ») d'une tâche qui vient d'être créée.
      */
     public const INITIAL_STATUS = self::PENDING;
+
+    /**
+     * Intitulé de la tâche dans le journal d'audit.
+     */
+    public function activityLabel(): string
+    {
+        return $this->title;
+    }
 
     /**
      * @return array<string, string>

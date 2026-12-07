@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -80,12 +81,46 @@ class RoleController extends Controller
             'permissions.*.in' => 'Une des permissions choisies n\'existe pas pour ce rôle.',
         ]);
 
-        $reservedNames = $role->permissions()->pluck('name')->diff($editableNames)->all();
+        $previousNames = $role->permissions()->pluck('name');
+        $reservedNames = $previousNames->diff($editableNames)->all();
+        $grantedNames = collect([...$validated['permissions'] ?? [], ...$reservedNames]);
 
-        $role->syncPermissions([...$validated['permissions'] ?? [], ...$reservedNames]);
+        $role->syncPermissions($grantedNames->all());
+
+        $this->recordPermissionChanges($role, $previousNames, $grantedNames);
 
         return to_route('cabinet.roles.show', $role)
             ->with('status', 'Les droits du rôle « '.Role::labelFor($role->name).' » ont été enregistrés.');
+    }
+
+    /**
+     * Journal d'audit : droits ajoutés et retirés au rôle, en libellés lisibles (« Dossiers : Consulter »).
+     *
+     * @param  Collection<int, string>  $previousNames
+     * @param  Collection<int, string>  $grantedNames
+     */
+    private function recordPermissionChanges(Role $role, Collection $previousNames, Collection $grantedNames): void
+    {
+        $labels = fn (Collection $names): ?string => $names->isEmpty() ? null : $names
+            ->map(fn (string $name): string => (Permission::MODULE_LABELS[Str::after($name, '-')] ?? Str::after($name, '-'))
+                .' : '.(Permission::ACTION_LABELS[Str::before($name, '-')] ?? Str::before($name, '-')))
+            ->sort()
+            ->join(', ');
+
+        $changes = array_filter([
+            'granted_permissions' => $labels($grantedNames->diff($previousNames)),
+            'revoked_permissions' => $labels($previousNames->diff($grantedNames)),
+        ]);
+
+        if ($changes === []) {
+            return;
+        }
+
+        activity($role->getTable())
+            ->performedOn($role)
+            ->event('updated')
+            ->withProperties(['attributes' => $changes, 'label' => Role::labelFor($role->name)])
+            ->log('updated');
     }
 
     /**

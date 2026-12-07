@@ -1,7 +1,10 @@
 <?php
 
 use App\Http\Controllers\Cabinet\AnnouncementController;
+use App\Http\Controllers\Cabinet\AuditLogController;
 use App\Http\Controllers\Cabinet\ClientUserController;
+use App\Http\Controllers\Cabinet\ContractController;
+use App\Http\Controllers\Cabinet\ContractRenewalController;
 use App\Http\Controllers\Cabinet\ContractServiceController;
 use App\Http\Controllers\Cabinet\DashboardController;
 use App\Http\Controllers\Cabinet\DocumentController;
@@ -41,6 +44,10 @@ Route::patch('organizations/{organization}/activation', [OrganizationController:
     ->name('cabinet.organizations.activation');
 Route::get('organizations/{organization}/stamp', [OrganizationController::class, 'stamp'])
     ->name('cabinet.organizations.stamp');
+Route::get('contracts', [ContractController::class, 'index'])->name('cabinet.contracts.index');
+Route::get('audit', [AuditLogController::class, 'index'])->name('cabinet.audit.index');
+Route::post('organizations/{organization}/contract/renewals', [ContractRenewalController::class, 'store'])
+    ->name('cabinet.organizations.contract.renewals.store');
 Route::post('organizations/{organization}/contract-services', [ContractServiceController::class, 'store'])
     ->name('cabinet.organizations.contract-services.store');
 Route::patch('organizations/{organization}/contract-services/{contractService}/end', [ContractServiceController::class, 'end'])

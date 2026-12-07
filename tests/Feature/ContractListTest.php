@@ -1,0 +1,84 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Contract;
+use App\Models\Organization;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class ContractListTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed();
+        $this->withoutVite();
+    }
+
+    public function test_the_list_shows_each_contract_with_its_company_start_type_and_due_date(): void
+    {
+        $manager = User::factory()->withRole('manager')->create();
+        $openEnded = Contract::factory()->for(Organization::factory()->state(['name' => 'Alpha Négoce']))->create();
+        $fixedTerm = Contract::factory()->fixedTerm()->for(Organization::factory()->state(['name' => 'Beta Industrie']))->create();
+
+        $this->actingAs($manager, 'cabinet')
+            ->get(route('cabinet.contracts.index'))
+            ->assertOk()
+            ->assertSeeInOrder(['Entreprise', 'Code contrat', 'Création', 'Début', 'Type', 'Échéance'])
+            ->assertSeeInOrder([
+                'Alpha Négoce',
+                $openEnded->number,
+                $openEnded->created_at->format('d/m/Y'),
+                $openEnded->starts_on->format('d/m/Y'),
+                'Sans échéance',
+            ])
+            ->assertSee($fixedTerm->number)
+            ->assertSee('Beta Industrie')
+            ->assertSee($fixedTerm->ends_on->format('d/m/Y'));
+    }
+
+    public function test_the_list_is_searched_by_code_or_company_and_filtered_by_type(): void
+    {
+        $manager = User::factory()->withRole('manager')->create();
+        $openEnded = Contract::factory()->for(Organization::factory()->state(['name' => 'Alpha Négoce']))->create();
+        $fixedTerm = Contract::factory()->fixedTerm()->for(Organization::factory()->state(['name' => 'Beta Industrie']))->create();
+
+        $this->actingAs($manager, 'cabinet')
+            ->get(route('cabinet.contracts.index', ['search' => 'Beta']))
+            ->assertSee($fixedTerm->number)
+            ->assertDontSee($openEnded->number);
+
+        $this->actingAs($manager, 'cabinet')
+            ->get(route('cabinet.contracts.index', ['search' => $openEnded->number]))
+            ->assertSee('Alpha Négoce')
+            ->assertDontSee('Beta Industrie');
+
+        $this->actingAs($manager, 'cabinet')
+            ->get(route('cabinet.contracts.index', ['type' => Contract::FIXED_TERM]))
+            ->assertSee($fixedTerm->number)
+            ->assertDontSee($openEnded->number);
+
+        $this->actingAs($manager, 'cabinet')
+            ->get(route('cabinet.contracts.index', ['type' => Contract::OPEN_ENDED]))
+            ->assertSee($openEnded->number)
+            ->assertDontSee($fixedTerm->number);
+    }
+
+    public function test_a_collaborator_who_cannot_view_organizations_has_neither_the_tab_nor_the_page(): void
+    {
+        $accountant = User::factory()->withRole('comptable')->create();
+
+        $this->actingAs($accountant, 'cabinet')
+            ->get(route('cabinet.contracts.index'))
+            ->assertForbidden();
+
+        $this->actingAs($accountant, 'cabinet')
+            ->get(route('cabinet.dashboard'))
+            ->assertDontSee(route('cabinet.contracts.index'));
+    }
+}

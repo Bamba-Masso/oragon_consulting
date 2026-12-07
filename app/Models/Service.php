@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsActivity;
 use Database\Factories\ServiceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -16,7 +17,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Service extends Model
 {
     /** @use HasFactory<ServiceFactory> */
-    use HasFactory, HasUuids;
+    use HasFactory, HasUuids, RecordsActivity;
+
+    /**
+     * Nom du service dans le journal d'audit.
+     */
+    public function activityLabel(): string
+    {
+        return $this->name;
+    }
 
     /**
      * Souscriptions de ce service dans les contrats, en cours ou arrêtées.

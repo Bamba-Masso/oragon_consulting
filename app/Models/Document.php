@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsActivity;
 use Database\Factories\DocumentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -40,12 +41,20 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Document extends Model
 {
     /** @use HasFactory<DocumentFactory> */
-    use HasFactory, HasUuids, SoftDeletes;
+    use HasFactory, HasUuids, RecordsActivity, SoftDeletes;
 
     /**
      * Disque privé : les fichiers ne sont jamais servis directement, seulement après contrôle des droits.
      */
     public const DISK = 'local';
+
+    /**
+     * Nom du document dans le journal d'audit.
+     */
+    public function activityLabel(): string
+    {
+        return $this->name;
+    }
 
     /**
      * @return array<string, string>

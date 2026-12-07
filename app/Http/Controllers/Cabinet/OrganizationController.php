@@ -96,6 +96,7 @@ class OrganizationController extends Controller
         $organization->load([
             'clientUsers' => fn ($query) => $query->orderBy('last_name')->orderBy('first_name'),
             'contract.contractServices' => fn ($query) => $query->with('service')->orderByRaw('ends_on is not null')->orderByDesc('starts_on'),
+            'contract.renewals.renewer',
         ]);
 
         $folders = $organization->folders()

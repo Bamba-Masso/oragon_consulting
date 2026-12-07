@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Mail\PasswordResetLink;
 use App\Models\Concerns\HasProfileIdentity;
+use App\Models\Concerns\RecordsActivity;
 use Database\Factories\ClientUserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -26,7 +27,7 @@ use Spatie\Permission\Traits\HasRoles;
 class ClientUser extends Authenticatable
 {
     /** @use HasFactory<ClientUserFactory> */
-    use HasFactory, HasProfileIdentity, HasRoles, HasUuids, Notifiable, SoftDeletes;
+    use HasFactory, HasProfileIdentity, HasRoles, HasUuids, Notifiable, RecordsActivity, SoftDeletes;
 
     /**
      * Guard d'authentification du portail client (config/auth.php).
@@ -37,6 +38,14 @@ class ClientUser extends Authenticatable
      * Guard utilisé par spatie/laravel-permission pour les rôles et permissions.
      */
     protected string $guard_name = self::GUARD;
+
+    /**
+     * Nom de l'utilisateur du portail dans le journal d'audit.
+     */
+    public function activityLabel(): string
+    {
+        return $this->full_name;
+    }
 
     /**
      * @return array<string, string>

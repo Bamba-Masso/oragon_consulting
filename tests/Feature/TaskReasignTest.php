@@ -20,6 +20,26 @@ class TaskReasignTest extends TestCase
         $this->withoutVite();
     }
 
+    public function test_only_collaborators_allowed_to_view_all_tasks_reach_the_page_and_its_menu_entry(): void
+    {
+        $manager = User::factory()->withRole('manager')->create();
+        $accountant = User::factory()->withRole('comptable')->create();
+
+        $this->actingAs($manager, 'cabinet')
+            ->get(route('tasks'))
+            ->assertOk()
+            ->assertSee('Toutes les tâches');
+
+        $this->actingAs($accountant, 'cabinet')
+            ->get(route('tasks'))
+            ->assertForbidden();
+
+        $this->actingAs($accountant, 'cabinet')
+            ->get(route('folder.tasks'))
+            ->assertOk()
+            ->assertDontSee('Toutes les tâches');
+    }
+
     public function test_a_manager_reasigns_a_task_to_a_member_of_the_folder_team(): void
     {
         $manager = User::factory()->withRole('manager')->create();

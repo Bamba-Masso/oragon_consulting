@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsActivity;
 use Database\Factories\ContractServiceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -19,7 +20,19 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class ContractService extends Model
 {
     /** @use HasFactory<ContractServiceFactory> */
-    use HasFactory, HasUuids;
+    use HasFactory, HasUuids, RecordsActivity;
+
+    /**
+     * Service et contrat concernés dans le journal d'audit (« Comptabilité — OC-2026-0001 »).
+     * Lus par requête : la ligne peut être traitée dans une boucle, sans relation chargée.
+     */
+    public function activityLabel(): string
+    {
+        $serviceName = Service::query()->whereKey($this->service_id)->value('name');
+        $contractNumber = Contract::query()->whereKey($this->contract_id)->value('number');
+
+        return trim("{$serviceName} — {$contractNumber}", ' —');
+    }
 
     /**
      * @return array<string, string>

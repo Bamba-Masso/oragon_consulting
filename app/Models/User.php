@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Mail\PasswordResetLink;
 use App\Models\Concerns\HasProfileIdentity;
+use App\Models\Concerns\RecordsActivity;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -28,7 +29,7 @@ use Spatie\Permission\Traits\HasRoles;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasProfileIdentity, HasRoles, HasUuids, Notifiable, SoftDeletes;
+    use HasFactory, HasProfileIdentity, HasRoles, HasUuids, Notifiable, RecordsActivity, SoftDeletes;
 
     /**
      * Guard d'authentification des collaborateurs (config/auth.php).
@@ -55,6 +56,14 @@ class User extends Authenticatable
      * Guard utilisé par spatie/laravel-permission pour les rôles et permissions.
      */
     protected string $guard_name = self::GUARD;
+
+    /**
+     * Nom du collaborateur dans le journal d'audit.
+     */
+    public function activityLabel(): string
+    {
+        return $this->full_name;
+    }
 
     /**
      * @return array<string, string>

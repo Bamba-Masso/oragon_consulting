@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsActivity;
 use Database\Factories\ContractFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -20,7 +21,7 @@ use Illuminate\Support\Str;
 class Contract extends Model
 {
     /** @use HasFactory<ContractFactory> */
-    use HasFactory, HasUuids;
+    use HasFactory, HasUuids, RecordsActivity;
 
     public const OPEN_ENDED = 'cdi';
 
@@ -42,6 +43,13 @@ class Contract extends Model
     public const ENDED_MESSAGE = 'Le contrat de votre entreprise avec le cabinet a pris fin : l\'espace client n\'est plus accessible. Contactez le cabinet pour le renouveler.';
 
     /**
+     * Alertes de fin de CDD, en jours avant la date de fin, de la première à la dernière.
+     *
+     * @var list<int>
+     */
+    public const EXPIRY_ALERT_DAYS = [30, 7, 0];
+
+    /**
      * Préfixe des codes contrat.
      */
     private const NUMBER_PREFIX = 'OC';
@@ -51,6 +59,21 @@ class Contract extends Model
         static::creating(function (Contract $contract): void {
             $contract->number ??= self::nextNumber();
         });
+
+        // Nouvelle échéance (renouvellement, modification) : les alertes de fin repartent de zéro.
+        static::saving(function (Contract $contract): void {
+            if ($contract->isDirty(['type', 'ends_on'])) {
+                $contract->expiry_alert_days = null;
+            }
+        });
+    }
+
+    /**
+     * Code du contrat dans le journal d'audit.
+     */
+    public function activityLabel(): string
+    {
+        return (string) $this->number;
     }
 
     /**
@@ -62,6 +85,7 @@ class Contract extends Model
             'starts_on' => 'date',
             'ends_on' => 'date',
             'terminated_on' => 'date',
+            'expiry_alert_days' => 'integer',
         ];
     }
 
@@ -83,9 +107,39 @@ class Contract extends Model
         return $this->hasMany(ContractService::class);
     }
 
+    /**
+     * Renouvellements du contrat, du plus récent au plus ancien.
+     *
+     * @return HasMany<ContractRenewal, $this>
+     */
+    public function renewals(): HasMany
+    {
+        return $this->hasMany(ContractRenewal::class)->latest();
+    }
+
     public function isFixedTerm(): bool
     {
         return $this->type === self::FIXED_TERM;
+    }
+
+    /**
+     * Seul un CDD sans résiliation se renouvelle, même arrivé à son terme (l'espace client rouvre alors).
+     */
+    public function canBeRenewed(): bool
+    {
+        return $this->isFixedTerm() && $this->terminated_on === null;
+    }
+
+    /**
+     * Nombre de jours avant la fin d'un CDD (0 le dernier jour, négatif une fois terminé), null sans échéance.
+     */
+    public function daysUntilEnd(): ?int
+    {
+        if (! $this->isFixedTerm() || $this->ends_on === null) {
+            return null;
+        }
+
+        return (int) today()->diffInDays($this->ends_on, false);
     }
 
     public function isTerminated(): bool

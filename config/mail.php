@@ -115,4 +115,16 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Adresse du formulaire de contact
+    |--------------------------------------------------------------------------
+    |
+    | Les demandes du formulaire « Échangeons sur vos projets » de la page
+    | d'accueil sont envoyées à cette adresse.
+    |
+    */
+
+    'contact_address' => env('MAIL_CONTACT_ADDRESS', 'infos@oragonconsulting-ci.com'),
+
 ];

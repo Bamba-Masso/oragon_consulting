@@ -26,6 +26,14 @@ class TaskPolicy
     }
 
     /**
+     * Accès à la page « Toutes les tâches » : réservé aux collaborateurs ayant « viewAll-tasks ».
+     */
+    public function viewAll(User|ClientUser $user): bool
+    {
+        return $user instanceof User && $user->can('viewAll-tasks');
+    }
+
+    /**
      * Détail d'une tâche : son dossier doit être dans le périmètre du collaborateur.
      */
     public function view(User|ClientUser $user, Task $task): Response

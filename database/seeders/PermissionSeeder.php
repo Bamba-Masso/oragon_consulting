@@ -31,7 +31,7 @@ class PermissionSeeder extends Seeder
         'users' => [],
         'roles' => [],
         'folders' => ['viewAll', 'assign', 'review', 'approve', 'publish'],
-        'tasks' => ['assign', 'complete'],
+        'tasks' => ['viewAll', 'assign', 'complete'],
         'documents' => ['upload', 'download', 'publish'],
         'document-requests' => ['remind', 'respond'],
         'anomalies' => ['review', 'resolve'],

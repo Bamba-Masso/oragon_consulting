@@ -94,11 +94,20 @@
                     </div>
                     @if ($contract)
                         @can('update', $organization)
-                            <button type="button" data-modal-target="add-contract-service-modal" data-modal-toggle="add-contract-service-modal"
-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-navy-900 hover:bg-slate-50 transition">
-                                <i class="fa-solid fa-plus text-xs text-gold-600" aria-hidden="true"></i>
-                                Ajouter un service
-                            </button>
+                            <div class="flex flex-wrap gap-2">
+                                @if ($contract->canBeRenewed())
+                                    <button type="button" data-modal-target="renew-contract-modal" data-modal-toggle="renew-contract-modal"
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-navy-900 hover:bg-slate-50 transition">
+                                        <i class="fa-solid fa-rotate text-xs text-gold-600" aria-hidden="true"></i>
+                                        Renouveler
+                                    </button>
+                                @endif
+                                <button type="button" data-modal-target="add-contract-service-modal" data-modal-toggle="add-contract-service-modal"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-navy-900 hover:bg-slate-50 transition">
+                                    <i class="fa-solid fa-plus text-xs text-gold-600" aria-hidden="true"></i>
+                                    Ajouter un service
+                                </button>
+                            </div>
                         @endcan
                     @endif
                 </header>
@@ -152,6 +161,23 @@
                     @empty
                         <p class="px-6 py-8 text-center text-sm text-slate-500">Aucun service souscrit pour le moment.</p>
                     @endforelse
+
+                    {{-- Historique des renouvellements --}}
+                    @if ($contract->renewals->isNotEmpty())
+                        <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/60">
+                            <h4 class="text-xs font-medium uppercase tracking-wider text-slate-500">Renouvellements</h4>
+                            <ul class="mt-2 space-y-1.5 text-sm">
+                                @foreach ($contract->renewals as $renewal)
+                                    <li class="flex flex-wrap items-baseline gap-x-2 text-slate-600">
+                                        <span class="font-medium text-navy-900">{{ $renewal->summary() }}</span>
+                                        <span class="text-xs text-slate-400">
+                                            le {{ $renewal->created_at->format('d/m/Y') }}@if ($renewal->renewer) par {{ $renewal->renewer->full_name }}@endif
+                                        </span>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
                 @else
                     <p class="px-6 py-8 text-center text-sm text-slate-500">Aucun contrat enregistré. Modifiez l'organisation pour en saisir un.</p>
                 @endif
@@ -305,6 +331,23 @@
             Une organisation qui a des dossiers ne peut pas être supprimée : désactivez-la plutôt.
         </x-confirm-modal>
     @endcan
+
+    {{-- Renouvellement du contrat --}}
+    @if ($organization->contract?->canBeRenewed())
+        @can('update', $organization)
+            <x-modal-form id="renew-contract-modal" title="Renouveler le contrat" max-width="max-w-lg" submit-label="Renouveler"
+                :action="route('cabinet.organizations.contract.renewals.store', $organization)"
+                :auto-open="$errors->renewContract->any()">
+                <p class="text-sm text-slate-500">
+                    Contrat <span class="font-medium text-navy-900">{{ $organization->contract->number }}</span> :
+                    CDD {{ $organization->contract->hasExpired() ? 'terminé le' : 'jusqu\'au' }} {{ $organization->contract->ends_on?->format('d/m/Y') }}.
+                    Le code contrat reste le même.
+                </p>
+                <x-form.select name="type" id="renew-contract-type" label="Nouveau type" :options="App\Models\Contract::TYPES" :value="App\Models\Contract::FIXED_TERM" bag="renewContract" required />
+                <x-form.input type="date" name="ends_on" id="renew-contract-ends-on" label="Nouvelle date de fin" bag="renewContract" hint="Uniquement pour un CDD." />
+            </x-modal-form>
+        @endcan
+    @endif
 
     {{-- Services du contrat --}}
     @if ($organization->contract)

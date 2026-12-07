@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\ClientAuthController;
 use App\Http\Controllers\Auth\StaffAuthController;
+use App\Http\Controllers\ContactController;
 use App\Http\Middleware\EnsureClientSpaceIsAccessible;
 use App\Models\Announcement;
 use Illuminate\Support\Facades\Route;
@@ -11,6 +12,8 @@ Route::get('/', function () {
         'announcements' => Announcement::query()->active()->latest()->get(['id', 'title', 'content', 'link_url']),
     ]);
 })->name('home');
+
+Route::post('contact', ContactController::class)->middleware('throttle:5,1')->name('contact.store');
 
 Route::prefix('auth')->group(function () {
     Route::middleware('guest:client')->group(function () {

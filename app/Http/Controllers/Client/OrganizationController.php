@@ -20,7 +20,9 @@ class OrganizationController extends Controller
     public function show(Request $request): View
     {
         return view('client.organization', [
-            'organization' => $this->organizationOf($request),
+            'organization' => $this->organizationOf($request)->load([
+                'contract.contractServices' => fn ($query) => $query->with('service')->orderBy('starts_on'),
+            ]),
         ]);
     }
 

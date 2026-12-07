@@ -88,6 +88,7 @@ class UserController extends Controller
             $collaborator->email_verified_at = now();
             $collaborator->save();
             $collaborator->syncRoles([$request->validated('role')]);
+            $this->recordRoleChange($collaborator, null, $request->validated('role'));
 
             return $collaborator;
         });
@@ -173,7 +174,9 @@ class UserController extends Controller
             $user->save();
 
             if ($request->validated('role')) {
+                $previousRole = $user->getRoleNames()->first();
                 $user->syncRoles([$request->validated('role')]);
+                $this->recordRoleChange($user, $previousRole, $request->validated('role'));
             }
         });
 
@@ -211,6 +214,25 @@ class UserController extends Controller
         return back()->with('status', $user->is_active
             ? "Le compte de {$user->full_name} a été réactivé."
             : "Le compte de {$user->full_name} a été désactivé : il ne peut plus se connecter.");
+    }
+
+    /**
+     * Journal d'audit : le rôle est attribué hors des champs du collaborateur, son changement est donc noté à part.
+     */
+    private function recordRoleChange(User $user, ?string $previousRole, string $newRole): void
+    {
+        if ($previousRole === $newRole) {
+            return;
+        }
+
+        activity($user->getTable())
+            ->performedOn($user)
+            ->event('updated')
+            ->withProperties([
+                'attributes' => ['role' => Role::labelFor($newRole)],
+                'old' => ['role' => $previousRole !== null ? Role::labelFor($previousRole) : null],
+            ])
+            ->log('updated');
     }
 
     /**

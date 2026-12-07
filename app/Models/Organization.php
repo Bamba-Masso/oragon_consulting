@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsActivity;
 use Database\Factories\OrganizationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -24,7 +25,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Organization extends Model
 {
     /** @use HasFactory<OrganizationFactory> */
-    use HasFactory, HasUuids, SoftDeletes;
+    use HasFactory, HasUuids, RecordsActivity, SoftDeletes;
 
     /**
      * Formes juridiques proposées à la saisie.
@@ -66,6 +67,14 @@ class Organization extends Model
         'stamp_path' => null,
         'max_client_users' => self::DEFAULT_MAX_CLIENT_USERS,
     ];
+
+    /**
+     * Raison sociale dans le journal d'audit.
+     */
+    public function activityLabel(): string
+    {
+        return $this->name;
+    }
 
     /**
      * @return array<string, string>

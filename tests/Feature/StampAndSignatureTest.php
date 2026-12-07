@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\ClientUser;
+use App\Models\Contract;
+use App\Models\ContractService;
 use App\Models\Organization;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -51,6 +53,41 @@ class StampAndSignatureTest extends TestCase
         $this->actingAs($clientUser, 'client')
             ->get(route('client.organization.stamp'))
             ->assertOk();
+    }
+
+    public function test_a_client_sees_the_tax_details_the_contract_and_its_services(): void
+    {
+        $organization = Organization::factory()->create([
+            'tax_regime' => 'RSI',
+            'tax_office' => 'CDI Cocody',
+            'activity' => 'Commerce général',
+        ]);
+        $clientUser = ClientUser::factory()->withRole()->for($organization)->create();
+        $contract = Contract::factory()->for($organization)->create();
+        $activeService = ContractService::factory()->for($contract)->create();
+        $endedService = ContractService::factory()->for($contract)->ended()->create();
+
+        $this->actingAs($clientUser, 'client')
+            ->get(route('client.organization'))
+            ->assertOk()
+            ->assertSee(Organization::TAX_REGIMES['RSI'])
+            ->assertSee('CDI Cocody')
+            ->assertSee('Commerce général')
+            ->assertSee($contract->number)
+            ->assertSee($contract->typeLabel())
+            ->assertSee($activeService->service->name)
+            ->assertSee($endedService->service->name)
+            ->assertSee('Arrêté');
+    }
+
+    public function test_a_client_without_contract_is_told_so(): void
+    {
+        $clientUser = ClientUser::factory()->withRole()->create();
+
+        $this->actingAs($clientUser, 'client')
+            ->get(route('client.organization'))
+            ->assertOk()
+            ->assertSee('Aucun contrat enregistré pour le moment.', false);
     }
 
     public function test_any_user_of_the_company_replaces_or_deletes_the_stamp(): void

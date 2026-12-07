@@ -14,6 +14,7 @@
         'document' => 'fa-regular fa-file-lines',
         'alert' => 'fa-solid fa-triangle-exclamation',
         'building' => 'fa-regular fa-building',
+        'contract' => 'fa-solid fa-file-signature',
         'users' => 'fa-solid fa-users',
         'shield' => 'fa-solid fa-shield-halved',
         'clock' => 'fa-regular fa-clock',

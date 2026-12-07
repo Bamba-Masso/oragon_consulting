@@ -40,7 +40,9 @@ class FolderMemberController extends Controller
         ]);
 
         $member = User::findOrFail($validated['user_id']);
+        $previousTeam = $folder->teamForActivityLog();
         $folder->assignees()->attach($member, ['assigned_by' => $request->user()->id]);
+        $folder->recordTeamChange($previousTeam);
 
         ActivityNotification::sendTo(
             [$member],
@@ -64,8 +66,10 @@ class FolderMemberController extends Controller
         abort_unless($folder->assignees()->whereKey($user->id)->exists(), 404);
 
         DB::transaction(function () use ($folder, $user): void {
+            $previousTeam = $folder->teamForActivityLog();
             $folder->assignees()->detach($user);
             $folder->tasks()->where('assigned_to', $user->id)->update(['assigned_to' => null]);
+            $folder->recordTeamChange($previousTeam);
         });
 
         $message = "{$user->full_name} a été retiré(e) des personnes en charge du dossier.";
