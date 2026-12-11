@@ -39,6 +39,17 @@ class ContractFactory extends Factory
     }
 
     /**
+     * Indicate that the contract is a consulting contract still in progress.
+     */
+    public function consulting(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'type' => Contract::CONSULTING,
+            'ends_on' => today()->addMonths(3),
+        ]);
+    }
+
+    /**
      * Indicate that the fixed-term contract (CDD) ended yesterday.
      */
     public function expired(): static

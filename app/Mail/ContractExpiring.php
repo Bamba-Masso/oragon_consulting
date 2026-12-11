@@ -8,7 +8,7 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
 /**
- * E-mail envoyé à l'adresse de l'entreprise à la première alerte de fin de son CDD.
+ * E-mail envoyé à l'adresse de l'entreprise à la première alerte de fin de son contrat (CDD ou consultance).
  */
 class ContractExpiring extends Mailable
 {

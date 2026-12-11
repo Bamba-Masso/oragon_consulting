@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 /**
- * Renouvellement du contrat d'une organisation : prolongation d'un CDD ou passage en CDI.
+ * Renouvellement du contrat d'une organisation : prolongation d'un CDD ou d'une consultance, changement de type ou passage en CDI.
  * Le code contrat ne change pas ; chaque renouvellement est gardé dans l'historique du contrat.
  */
 class ContractRenewalController extends Controller
@@ -26,7 +26,7 @@ class ContractRenewalController extends Controller
 
         if (! $contract->canBeRenewed()) {
             return to_route('cabinet.organizations.show', $organization)
-                ->with('error', 'Seul un CDD non résilié peut être renouvelé.');
+                ->with('error', 'Seul un CDD ou une consultance non résilié peut être renouvelé.');
         }
 
         // La nouvelle échéance doit dépasser à la fois l'échéance actuelle et la date du jour.
@@ -34,11 +34,17 @@ class ContractRenewalController extends Controller
 
         $validated = $request->validateWithBag('renewContract', [
             'type' => ['required', 'string', Rule::in(array_keys(Contract::TYPES))],
-            'ends_on' => ['exclude_unless:type,'.Contract::FIXED_TERM, 'required', 'date', 'after:'.$minimumEndsOn->toDateString()],
+            'ends_on' => [
+                'exclude_unless:type,'.implode(',', Contract::TYPES_WITH_END_DATE),
+                'required_if:type,'.implode(',', Contract::TYPES_REQUIRING_END_DATE),
+                'nullable',
+                'date',
+                'after:'.$minimumEndsOn->toDateString(),
+            ],
         ], [
             'type.required' => 'Choisissez le type du contrat renouvelé.',
             'type.in' => 'Choisissez un type de contrat dans la liste.',
-            'ends_on.required' => 'Saisissez la nouvelle date de fin du CDD.',
+            'ends_on.required_if' => 'Saisissez la nouvelle date de fin du CDD.',
             'ends_on.date' => 'Saisissez une date valide.',
             'ends_on.after' => 'La nouvelle date de fin doit être après le '.$minimumEndsOn->format('d/m/Y').'.',
         ]);
@@ -60,8 +66,10 @@ class ContractRenewalController extends Controller
         });
 
         return to_route('cabinet.organizations.show', $organization)
-            ->with('status', $contract->isFixedTerm()
-                ? "Le contrat {$contract->number} a été prolongé jusqu'au {$contract->ends_on->format('d/m/Y')}."
-                : "Le contrat {$contract->number} est passé en CDI.");
+            ->with('status', match (true) {
+                $contract->ends_on !== null => "Le contrat {$contract->number} a été prolongé jusqu'au {$contract->ends_on->format('d/m/Y')}.",
+                $contract->hasEndDate() => "Le contrat {$contract->number} est passé en consultance sans date de fin.",
+                default => "Le contrat {$contract->number} est passé en CDI.",
+            });
     }
 }

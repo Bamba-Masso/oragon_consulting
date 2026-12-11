@@ -70,13 +70,13 @@
             @else
                 Le code contrat est attribué automatiquement à l'enregistrement.
             @endif
-            Avec un CDD, l'espace client est fermé dès le lendemain de la date de fin.
+            Quand une date de fin est saisie (CDD ou consultance), l'espace client est fermé dès le lendemain.
         </p>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
             <x-form.select name="contract_type" label="Type de contrat" :options="App\Models\Contract::TYPES" :value="$contract?->type ?? App\Models\Contract::OPEN_ENDED" required />
             <x-form.input type="date" name="contract_starts_on" label="Début du contrat" :value="($contract?->starts_on ?? today())->format('Y-m-d')" required />
-            <x-form.input type="date" name="contract_ends_on" label="Fin du contrat" :value="$contract?->ends_on?->format('Y-m-d')" hint="Uniquement pour un CDD." />
+            <x-form.input type="date" name="contract_ends_on" label="Fin du contrat" :value="$contract?->ends_on?->format('Y-m-d')" hint="Obligatoire pour un CDD, facultative pour une consultance." />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">

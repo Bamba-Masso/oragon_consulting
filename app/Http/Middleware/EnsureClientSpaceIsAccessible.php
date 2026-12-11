@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Déconnecte l'utilisateur du portail dont l'accès a pris fin pendant sa session :
- * compte ou organisation désactivé, CDD arrivé à son terme ou contrat résilié.
+ * compte ou organisation désactivé, contrat arrivé à sa date de fin ou contrat résilié.
  */
 class EnsureClientSpaceIsAccessible
 {

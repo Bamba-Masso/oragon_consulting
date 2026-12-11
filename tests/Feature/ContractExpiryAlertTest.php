@@ -82,6 +82,21 @@ class ContractExpiryAlertTest extends TestCase
         Mail::assertSentCount(1);
     }
 
+    public function test_a_consulting_contract_raises_the_same_alerts(): void
+    {
+        $contract = Contract::factory()
+            ->consulting()
+            ->for(Organization::factory()->state(['email' => 'contact@entreprise.ci']))
+            ->create(['ends_on' => today()->addDays(7)]);
+        $member = User::factory()->withRole('comptable')->create();
+
+        $this->artisan('contracts:expiry-alerts');
+
+        $this->assertStringContainsString("{$contract->number} (Consultance)", $member->notifications()->sole()->data['message']);
+        Mail::assertSent(ContractExpiring::class, fn (ContractExpiring $mail): bool => $mail->hasTo('contact@entreprise.ci'));
+        $this->assertSame(7, $contract->refresh()->expiry_alert_days);
+    }
+
     public function test_open_ended_terminated_and_distant_contracts_raise_no_alert(): void
     {
         Contract::factory()->create();

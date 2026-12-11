@@ -69,6 +69,20 @@ class ContractListTest extends TestCase
             ->assertDontSee($fixedTerm->number);
     }
 
+    public function test_consulting_contracts_are_listed_with_their_due_date_and_filtered(): void
+    {
+        $manager = User::factory()->withRole('manager')->create();
+        $consulting = Contract::factory()->consulting()->create();
+        $openEnded = Contract::factory()->create();
+
+        $this->actingAs($manager, 'cabinet')
+            ->get(route('cabinet.contracts.index', ['type' => Contract::CONSULTING]))
+            ->assertOk()
+            ->assertSee('<option value="consulting"', false)
+            ->assertSeeInOrder([$consulting->number, 'Consultance', $consulting->ends_on->format('d/m/Y')])
+            ->assertDontSee($openEnded->number);
+    }
+
     public function test_a_collaborator_who_cannot_view_organizations_has_neither_the_tab_nor_the_page(): void
     {
         $accountant = User::factory()->withRole('comptable')->create();

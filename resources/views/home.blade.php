@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>{{ config('app.name', 'Cabinet Conseil & Expertise') }} — Comptabilité, Fiscalité & Audit</title>
+    <link rel="icon" type="image/png" href="{{ asset('logo.png') }}">
 
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -91,7 +92,7 @@
                 'Inventaire externalisé',
                 'Gestion des ressources humaines et recrutement',
                 'Conseils et formations',
-                'Création d\'entreprises : coopérative, ONG, SA, SARL, SAS, SNC, SCS, SCOOPS…',
+                'Création d\'entreprises : SARL, SA, SAS, SNC, SCS, SCOOPS, ONG',
             ],
         ],
         [
@@ -106,6 +107,9 @@
                 'Gestion des directives et projets d\'entreprise',
                 'Orientation comptable, financière, sociale et administrative',
                 'Montage de dossiers (plan de financement, business plan)',
+                'Paramétrage et conception de logiciels',
+                'Formation personnalisée',
+                'Conseil',
             ],
         ],
     ];
@@ -398,7 +402,7 @@
                         Des solutions conformes aux normes OHADA, IFRS…
                     </p>
                     <p class="text-slate-600 leading-relaxed">
-                        Notre force réside dans une organisation rigoureuse par domaines d'expertise, garantissant que chaque dossier est traité par un spécialiste dédié.
+                        Notre force réside dans une organisation rigoureuse par domaines d'expertise, garantissant que chaque dossier soit traité par un spécialiste dédié.
                     </p>
 
                     <ul class="space-y-3 pt-2">
@@ -572,15 +576,15 @@
                     <span class="text-5xl font-extrabold text-slate-200 absolute top-4 right-6">02</span>
                     <h3 class="text-lg font-bold text-navy-900 mb-2 relative z-10">Transmission Simplifiée</h3>
                     <p class="text-sm text-slate-600 leading-relaxed relative z-10">
-                        Vous déposez vos pièces comptables sur le portail au fil de l'eau ou en réponse à nos demandes de documents ciblées.
+                        Vous transmettez vos pièces comptables et justificatifs via le portail client.
                     </p>
                 </div>
 
                 <div class="relative p-6 rounded-2xl bg-slate-50 border border-slate-200/70" data-reveal style="--reveal-delay: 300ms">
                     <span class="text-5xl font-extrabold text-slate-200 absolute top-4 right-6">03</span>
-                    <h3 class="text-lg font-bold text-navy-900 mb-2 relative z-10">Traitement & Livrables</h3>
+                    <h3 class="text-lg font-bold text-navy-900 mb-2 relative z-10">Traitements & Livrables</h3>
                     <p class="text-sm text-slate-600 leading-relaxed relative z-10">
-                        Nos équipes traitent, contrôlent et valident vos déclarations et bilans, puis les publient directement dans votre coffre-fort numérique.
+                        Notre équipe contrôle et valide vos travaux, puis les publie directement dans votre coffre-fort numérique.
                     </p>
                 </div>
             </div>
@@ -631,7 +635,7 @@
                                 <span class="w-10 h-10 rounded-xl bg-white/10 text-gold-500 flex items-center justify-center shrink-0">
                                     <i class="fa-regular fa-clock" aria-hidden="true"></i>
                                 </span>
-                                <span>Du lundi au vendredi, de 8h30 à 18h00</span>
+                                <span>Du lundi au vendredi, de 8h30 à 18h00<br>Le samedi, de 9h00 à 12h30</span>
                             </div>
                         </div>
                     </div>
@@ -687,7 +691,7 @@
 
                         <div class="grid sm:grid-cols-2 gap-5">
                             <div>
-                                <label for="contact-email" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Email professionnel *</label>
+                                <label for="contact-email" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Email *</label>
                                 <input type="email" id="contact-email" name="email" value="{{ old('email') }}" required maxlength="150" placeholder="nom@entreprise.ci" class="{{ $contactFieldClass('email') }}">
                                 @if ($contactErrors->has('email'))
                                     <p class="mt-1.5 text-xs text-red-600">{{ $contactErrors->first('email') }}</p>

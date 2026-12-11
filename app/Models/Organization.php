@@ -32,7 +32,7 @@ class Organization extends Model
      *
      * @var list<string>
      */
-    public const LEGAL_FORMS = ['SARL', 'SAS', 'SA', 'EI', 'EURL'];
+    public const LEGAL_FORMS = ['SARL', 'SARLU', 'SAS', 'SA', 'EI', 'EURL', 'Personne physique'];
 
     /**
      * Régimes d'imposition proposés à la saisie.

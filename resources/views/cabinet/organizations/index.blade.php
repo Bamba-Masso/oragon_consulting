@@ -5,7 +5,12 @@
 
         {{-- Ajout --}}
         @can('create', App\Models\Organization::class)
-            <div class="flex justify-end">
+            <div class="flex flex-col sm:flex-row sm:justify-end gap-3">
+                <a href="{{ route('cabinet.organizations.import') }}"
+                    class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-navy-900 hover:bg-slate-50 transition focus:outline-none focus:ring-4 focus:ring-gold-500/25">
+                    <i class="fa-solid fa-file-import text-sm text-gold-600" aria-hidden="true"></i>
+                    Importer
+                </a>
                 <button type="button" data-modal-target="create-organization-modal" data-modal-toggle="create-organization-modal"
                     class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold transition focus:outline-none focus:ring-4 focus:ring-gold-500/25">
                     <i class="fa-solid fa-plus text-sm text-gold-500" aria-hidden="true"></i>

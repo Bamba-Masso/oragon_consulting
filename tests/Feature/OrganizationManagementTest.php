@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Imports\OrganizationImport;
 use App\Models\ClientUser;
 use App\Models\Folder;
 use App\Models\Organization;
@@ -41,6 +42,32 @@ class OrganizationManagementTest extends TestCase
             ->assertOk()
             ->assertSee('Ancien Client SARL')
             ->assertDontSee('Société Ivoirienne de Cacao');
+    }
+
+    public function test_only_collaborators_who_can_create_organizations_reach_the_import_page(): void
+    {
+        $this->actingAs($this->administrator, 'cabinet')
+            ->get(route('cabinet.organizations.index'))
+            ->assertSee(route('cabinet.organizations.import'));
+
+        $this->actingAs($this->administrator, 'cabinet')
+            ->get(route('cabinet.organizations.import'))
+            ->assertOk()
+            ->assertSee('action="'.route('cabinet.organizations.importOrganization').'"', false)
+            ->assertSee('type="file"', false)
+            ->assertSeeInOrder(array_keys(OrganizationImport::COLUMNS))
+            ->assertSee(OrganizationImport::EXAMPLE_ROWS[0]['values']['Nom & Prénoms']);
+
+        $secretary = User::factory()->withRole('secretaire')->create();
+
+        $this->actingAs($secretary, 'cabinet')
+            ->get(route('cabinet.organizations.index'))
+            ->assertOk()
+            ->assertDontSee(route('cabinet.organizations.import'));
+
+        $this->actingAs($secretary, 'cabinet')
+            ->get(route('cabinet.organizations.import'))
+            ->assertForbidden();
     }
 
     public function test_access_follows_the_permissions_of_the_role(): void

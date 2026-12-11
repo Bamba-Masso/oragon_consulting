@@ -30,7 +30,7 @@ Artisan::command('notifications:prune {--days=7 : Ancienneté minimale de la lec
 Schedule::command('notifications:prune')->daily();
 
 /*
- * Alertes de fin de CDD, à 30 jours, 7 jours et le dernier jour (Contract::EXPIRY_ALERT_DAYS).
+ * Alertes de fin de contrat (CDD ou consultance), à 30 jours, 7 jours et le dernier jour (Contract::EXPIRY_ALERT_DAYS).
  * Tous les collaborateurs actifs sont prévenus dans la cloche. À la première alerte seulement,
  * les utilisateurs de l'entreprise le sont aussi, et un e-mail part à l'adresse de l'entreprise.
  * Chaque alerte ne part qu'une fois : un jour manqué est rattrapé le lendemain.
@@ -42,7 +42,7 @@ Artisan::command('contracts:expiry-alerts', function () {
     Contract::query()
         ->with('organization.clientUsers')
         ->whereHas('organization')
-        ->where('type', Contract::FIXED_TERM)
+        ->whereIn('type', Contract::TYPES_WITH_END_DATE)
         ->whereNull('terminated_on')
         ->whereBetween('ends_on', [today(), today()->addDays(max(Contract::EXPIRY_ALERT_DAYS))])
         ->each(function (Contract $contract) use ($cabinetMembers, &$sentCount): void {
@@ -60,8 +60,8 @@ Artisan::command('contracts:expiry-alerts', function () {
             ActivityNotification::sendTo(
                 $cabinetMembers,
                 $daysLeft === 0
-                    ? "Le CDD {$contract->number} de {$organization->name} prend fin aujourd'hui : l'espace client sera fermé demain."
-                    : "Le CDD {$contract->number} de {$organization->name} prend fin le {$endsOn}, dans {$daysLeft} jour(s).",
+                    ? "Le contrat {$contract->number} ({$contract->shortTypeLabel()}) de {$organization->name} prend fin aujourd'hui : l'espace client sera fermé demain."
+                    : "Le contrat {$contract->number} ({$contract->shortTypeLabel()}) de {$organization->name} prend fin le {$endsOn}, dans {$daysLeft} jour(s).",
                 route('cabinet.organizations.show', $organization),
             );
 
@@ -87,7 +87,7 @@ Artisan::command('contracts:expiry-alerts', function () {
         });
 
     $this->info("{$sentCount} alerte(s) de fin de contrat envoyée(s).");
-})->purpose('Prévient le cabinet et l\'entreprise de la fin prochaine des CDD');
+})->purpose('Prévient le cabinet et l\'entreprise de la fin prochaine des CDD et consultances');
 
 Schedule::command('contracts:expiry-alerts')->dailyAt('08:00');
 

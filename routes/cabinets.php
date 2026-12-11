@@ -52,6 +52,8 @@ Route::post('organizations/{organization}/contract-services', [ContractServiceCo
     ->name('cabinet.organizations.contract-services.store');
 Route::patch('organizations/{organization}/contract-services/{contractService}/end', [ContractServiceController::class, 'end'])
     ->name('cabinet.organizations.contract-services.end');
+Route::get('organizations/import', [OrganizationController::class, 'import'])->name('cabinet.organizations.import');
+Route::post('organizations/import', [OrganizationController::class, 'importOrganization'])->name('cabinet.organizations.importOrganization');
 Route::resource('organizations', OrganizationController::class)
     ->except(['create'])
     ->names('cabinet.organizations');

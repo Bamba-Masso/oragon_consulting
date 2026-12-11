@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Renouvellement d'un contrat : prolongation d'un CDD ou passage en CDI.
+ * Renouvellement d'un contrat : prolongation d'un CDD ou d'une consultance, changement de type ou passage en CDI.
  * Garde le type et la date de fin d'avant et d'après, pour l'historique du contrat.
  */
 #[Fillable(['previous_type', 'previous_ends_on', 'new_type', 'new_ends_on'])]
@@ -58,9 +58,9 @@ class ContractRenewal extends Model
 
     private function describe(string $type, mixed $endsOn): string
     {
-        $label = strtoupper($type);
+        $label = Contract::SHORT_TYPE_LABELS[$type] ?? $type;
 
-        return $type === Contract::FIXED_TERM && $endsOn !== null
+        return Contract::typeHasEndDate($type) && $endsOn !== null
             ? "{$label} jusqu'au {$endsOn->format('d/m/Y')}"
             : $label;
     }

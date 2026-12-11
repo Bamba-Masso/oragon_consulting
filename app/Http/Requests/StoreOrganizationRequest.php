@@ -57,7 +57,7 @@ class StoreOrganizationRequest extends FormRequest
             'before_or_equal' => 'La date du champ « :attribute » ne peut pas être dans le futur.',
             'tax_regime.in' => 'Choisissez un régime d\'imposition dans la liste.',
             'contract_type.in' => 'Choisissez un type de contrat dans la liste.',
-            'contract_ends_on.required' => 'Saisissez la date de fin du CDD.',
+            'contract_ends_on.required_if' => 'Saisissez la date de fin du CDD.',
             'contract_ends_on.after_or_equal' => 'La fin du contrat ne peut pas précéder son début.',
             'contract_terminated_on.after_or_equal' => 'La résiliation ne peut pas précéder le début du contrat.',
             'max_client_users.integer' => 'Saisissez un nombre entier d\'accès.',
@@ -116,12 +116,11 @@ class StoreOrganizationRequest extends FormRequest
     public function contractAttributes(): array
     {
         $validated = $this->validated();
-        $isFixedTerm = $validated['contract_type'] === Contract::FIXED_TERM;
 
         return [
             'type' => $validated['contract_type'],
             'starts_on' => $validated['contract_starts_on'],
-            'ends_on' => $isFixedTerm ? $validated['contract_ends_on'] : null,
+            'ends_on' => Contract::typeHasEndDate($validated['contract_type']) ? ($validated['contract_ends_on'] ?? null) : null,
             ...(array_key_exists('contract_terminated_on', $validated) ? ['terminated_on' => $validated['contract_terminated_on']] : []),
         ];
     }
@@ -163,7 +162,13 @@ class StoreOrganizationRequest extends FormRequest
             'max_client_users' => ['required', 'integer', 'min:1', 'max:100', $this->keepsActiveClientUsers($ignoredOrganization)],
             'contract_type' => ['required', 'string', Rule::in(array_keys(Contract::TYPES))],
             'contract_starts_on' => ['required', 'date'],
-            'contract_ends_on' => ['exclude_unless:contract_type,'.Contract::FIXED_TERM, 'required', 'date', 'after_or_equal:contract_starts_on'],
+            'contract_ends_on' => [
+                'exclude_unless:contract_type,'.implode(',', Contract::TYPES_WITH_END_DATE),
+                'required_if:contract_type,'.implode(',', Contract::TYPES_REQUIRING_END_DATE),
+                'nullable',
+                'date',
+                'after_or_equal:contract_starts_on',
+            ],
         ];
     }
 

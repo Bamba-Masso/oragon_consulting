@@ -120,7 +120,7 @@
                         </div>
                         <div>
                             <dt class="text-xs text-slate-400">Type</dt>
-                            <dd class="mt-1 font-medium text-navy-900">{{ strtoupper($contract->type) }}</dd>
+                            <dd class="mt-1 font-medium text-navy-900">{{ $contract->shortTypeLabel() }}</dd>
                         </div>
                         <div>
                             <dt class="text-xs text-slate-400">Début</dt>
@@ -340,11 +340,16 @@
                 :auto-open="$errors->renewContract->any()">
                 <p class="text-sm text-slate-500">
                     Contrat <span class="font-medium text-navy-900">{{ $organization->contract->number }}</span> :
-                    CDD {{ $organization->contract->hasExpired() ? 'terminé le' : 'jusqu\'au' }} {{ $organization->contract->ends_on?->format('d/m/Y') }}.
+                    {{ $organization->contract->shortTypeLabel() }}
+                    @if ($organization->contract->ends_on)
+                        {{ $organization->contract->hasExpired() ? 'terminé le' : 'jusqu\'au' }} {{ $organization->contract->ends_on->format('d/m/Y') }}.
+                    @else
+                        sans date de fin.
+                    @endif
                     Le code contrat reste le même.
                 </p>
                 <x-form.select name="type" id="renew-contract-type" label="Nouveau type" :options="App\Models\Contract::TYPES" :value="App\Models\Contract::FIXED_TERM" bag="renewContract" required />
-                <x-form.input type="date" name="ends_on" id="renew-contract-ends-on" label="Nouvelle date de fin" bag="renewContract" hint="Uniquement pour un CDD." />
+                <x-form.input type="date" name="ends_on" id="renew-contract-ends-on" label="Nouvelle date de fin" bag="renewContract" hint="Obligatoire pour un CDD, facultative pour une consultance." />
             </x-modal-form>
         @endcan
     @endif

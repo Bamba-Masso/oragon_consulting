@@ -17,6 +17,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>{{ $title }} — {{ config('app.name', 'Cabinet Conseil & Expertise') }}</title>
+    <link rel="icon" type="image/png" href="{{ asset('logo.png') }}">
     <script src="https://kit.fontawesome.com/55f637bece.js" crossorigin="anonymous"></script>
 
     @fonts

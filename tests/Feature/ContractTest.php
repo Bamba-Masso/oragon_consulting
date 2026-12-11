@@ -85,6 +85,41 @@ class ContractTest extends TestCase
         $this->assertNull($this->createdOrganization()->contract->ends_on);
     }
 
+    public function test_a_consulting_contract_may_have_no_end_date(): void
+    {
+        $this->actingAs($this->administrator, 'cabinet')
+            ->post(route('cabinet.organizations.store'), [...$this->organizationData(), 'contract_type' => Contract::CONSULTING])
+            ->assertSessionHasNoErrors();
+
+        $contract = $this->createdOrganization()->contract;
+        $this->assertSame(Contract::CONSULTING, $contract->type);
+        $this->assertNull($contract->ends_on);
+        $this->assertNull($contract->daysUntilEnd());
+        $this->assertTrue($contract->canBeRenewed());
+
+        $this->travelTo(today()->addYears(2));
+        $this->assertFalse($contract->refresh()->isClosed());
+    }
+
+    public function test_a_consulting_contract_with_an_end_date_closes_the_client_space_once_ended(): void
+    {
+        $this->actingAs($this->administrator, 'cabinet')
+            ->post(route('cabinet.organizations.store'), [
+                ...$this->organizationData(),
+                'contract_type' => Contract::CONSULTING,
+                'contract_ends_on' => today()->addMonth()->toDateString(),
+            ])
+            ->assertSessionHasNoErrors();
+
+        $contract = $this->createdOrganization()->contract;
+        $this->assertSame(Contract::CONSULTING, $contract->type);
+        $this->assertTrue($contract->ends_on->isSameDay(today()->addMonth()));
+        $this->assertFalse($contract->isClosed());
+
+        $this->travelTo(today()->addMonth()->addDay());
+        $this->assertTrue($contract->refresh()->isClosed());
+    }
+
     public function test_updating_the_organization_updates_its_contract_without_changing_its_code(): void
     {
         $contract = Contract::factory()->create();

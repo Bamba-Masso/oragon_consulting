@@ -16,7 +16,7 @@
     <x-slot:navigation>
         <x-nav-link :href="route('cabinet.dashboard')" :active="request()->routeIs('cabinet.dashboard')" icon="home">Tableau de bord</x-nav-link>
 
-        @if ($user->canAny(['view-folders', 'view-tasks', 'view-document-requests', 'view-documents', 'view-anomalies']))
+        @if ($user->canAny(['view-folders', 'view-tasks', 'view-document-requests', 'view-documents']))
             <p class="px-3 pt-6 pb-2 text-[11px] font-semibold uppercase tracking-[0.15em] text-slate-400">Production</p>
             @if ($user->can('view-folders'))
                 <x-nav-link :href="route('cabinet.folders.index')" :active="request()->routeIs('cabinet.folders.*')" icon="folder">Dossiers</x-nav-link>
@@ -32,9 +32,6 @@
             @endif
             @if ($user->can('view-documents'))
                 <x-nav-link :href="route('cabinet.documents.index')" :active="request()->routeIs('cabinet.documents.*')" icon="document">Documents</x-nav-link>
-            @endif
-            @if ($user->can('view-anomalies'))
-                <x-nav-link icon="alert">Anomalies</x-nav-link>
             @endif
         @endif
 

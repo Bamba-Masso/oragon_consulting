@@ -64,13 +64,14 @@
                                 <td class="hidden sm:table-cell px-3 py-3">
                                     <span @class([
                                         'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium',
-                                        'bg-sky-50 text-sky-700' => ! $contract->isFixedTerm(),
-                                        'bg-gold-500/10 text-gold-700' => $contract->isFixedTerm(),
-                                    ])>{{ strtoupper($contract->type) }}</span>
+                                        'bg-sky-50 text-sky-700' => $contract->type === App\Models\Contract::OPEN_ENDED,
+                                        'bg-gold-500/10 text-gold-700' => $contract->type === App\Models\Contract::FIXED_TERM,
+                                        'bg-violet-50 text-violet-700' => $contract->type === App\Models\Contract::CONSULTING,
+                                    ])>{{ $contract->shortTypeLabel() }}</span>
                                 </td>
 
                                 <td class="hidden md:table-cell px-3 py-3 whitespace-nowrap">
-                                    @if ($contract->isFixedTerm() && $contract->ends_on)
+                                    @if ($contract->hasEndDate() && $contract->ends_on)
                                         <span @class([
                                             'font-semibold text-red-600' => $contract->hasExpired(),
                                             'text-slate-600' => ! $contract->hasExpired(),

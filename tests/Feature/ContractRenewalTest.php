@@ -72,6 +72,57 @@ class ContractRenewalTest extends TestCase
         $this->assertFalse($contract->isClosed());
     }
 
+    public function test_a_consulting_contract_is_extended_like_a_fixed_term_one(): void
+    {
+        $administrator = User::factory()->withRole('administrateur')->create();
+        $contract = Contract::factory()->consulting()->create();
+        $newEndsOn = $contract->ends_on->copy()->addMonths(6);
+
+        $this->actingAs($administrator, 'cabinet')
+            ->get(route('cabinet.organizations.show', $contract->organization))
+            ->assertSee('id="renew-contract-modal"', false);
+
+        $this->actingAs($administrator, 'cabinet')
+            ->post(route('cabinet.organizations.contract.renewals.store', $contract->organization), [
+                'type' => Contract::CONSULTING,
+                'ends_on' => $newEndsOn->toDateString(),
+            ])
+            ->assertSessionHasNoErrors();
+
+        $contract->refresh();
+        $this->assertSame(Contract::CONSULTING, $contract->type);
+        $this->assertTrue($contract->ends_on->isSameDay($newEndsOn));
+        $this->assertSame(
+            "Consultance jusqu'au {$contract->renewals()->sole()->previous_ends_on->format('d/m/Y')} → Consultance jusqu'au {$newEndsOn->format('d/m/Y')}",
+            $contract->renewals()->sole()->summary(),
+        );
+    }
+
+    public function test_a_fixed_term_contract_becomes_a_consulting_one_without_end_date(): void
+    {
+        $administrator = User::factory()->withRole('administrateur')->create();
+        $contract = Contract::factory()->fixedTerm()->create();
+
+        $this->actingAs($administrator, 'cabinet')
+            ->post(route('cabinet.organizations.contract.renewals.store', $contract->organization), ['type' => Contract::FIXED_TERM])
+            ->assertSessionHasErrorsIn('renewContract', ['ends_on' => 'Saisissez la nouvelle date de fin du CDD.']);
+
+        $this->actingAs($administrator, 'cabinet')
+            ->post(route('cabinet.organizations.contract.renewals.store', $contract->organization), ['type' => Contract::CONSULTING])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', "Le contrat {$contract->number} est passé en consultance sans date de fin.");
+
+        $contract->refresh();
+        $this->assertSame(Contract::CONSULTING, $contract->type);
+        $this->assertNull($contract->ends_on);
+        $this->assertFalse($contract->isClosed());
+
+        $this->actingAs($administrator, 'cabinet')
+            ->get(route('cabinet.organizations.show', $contract->organization))
+            ->assertOk()
+            ->assertSee('sans date de fin.');
+    }
+
     public function test_the_new_end_date_must_be_after_the_current_one(): void
     {
         $administrator = User::factory()->withRole('administrateur')->create();

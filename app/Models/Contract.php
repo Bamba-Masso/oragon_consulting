@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 
 /**
  * Contrat de l'entreprise avec le cabinet (un par entreprise). Il décide de l'accès à l'espace client :
- * un CDI le laisse ouvert, un CDD le ferme au lendemain de sa date de fin, une résiliation le ferme à sa date.
+ * un CDI le laisse ouvert, un CDD ou une consultance le ferme au lendemain de sa date de fin, une résiliation le ferme à sa date.
  * Le code contrat (OC-année-séquence) est attribué automatiquement à la création.
  */
 #[Fillable(['type', 'starts_on', 'ends_on', 'terminated_on'])]
@@ -27,6 +27,8 @@ class Contract extends Model
 
     public const FIXED_TERM = 'cdd';
 
+    public const CONSULTING = 'consulting';
+
     /**
      * Types de contrat proposés à la saisie.
      *
@@ -35,7 +37,33 @@ class Contract extends Model
     public const TYPES = [
         self::OPEN_ENDED => 'Durée indéterminée (CDI)',
         self::FIXED_TERM => 'Durée déterminée (CDD)',
+        self::CONSULTING => 'Consultance',
     ];
+
+    /**
+     * Libellés courts des types, pour les badges et les résumés.
+     *
+     * @var array<string, string>
+     */
+    public const SHORT_TYPE_LABELS = [
+        self::OPEN_ENDED => 'CDI',
+        self::FIXED_TERM => 'CDD',
+        self::CONSULTING => 'Consultance',
+    ];
+
+    /**
+     * Types qui peuvent avoir une date de fin : alertes avant l'échéance, renouvellement et fermeture de l'espace client à la fin.
+     *
+     * @var list<string>
+     */
+    public const TYPES_WITH_END_DATE = [self::FIXED_TERM, self::CONSULTING];
+
+    /**
+     * Types dont la date de fin est obligatoire ; elle est facultative pour une consultance.
+     *
+     * @var list<string>
+     */
+    public const TYPES_REQUIRING_END_DATE = [self::FIXED_TERM];
 
     /**
      * Message affiché au client dont le contrat a pris fin ou a été résilié.
@@ -43,7 +71,7 @@ class Contract extends Model
     public const ENDED_MESSAGE = 'Le contrat de votre entreprise avec le cabinet a pris fin : l\'espace client n\'est plus accessible. Contactez le cabinet pour le renouveler.';
 
     /**
-     * Alertes de fin de CDD, en jours avant la date de fin, de la première à la dernière.
+     * Alertes de fin de contrat (CDD ou consultance), en jours avant la date de fin, de la première à la dernière.
      *
      * @var list<int>
      */
@@ -117,25 +145,33 @@ class Contract extends Model
         return $this->hasMany(ContractRenewal::class)->latest();
     }
 
-    public function isFixedTerm(): bool
+    /**
+     * CDD ou consultance : le contrat a une date de fin.
+     */
+    public function hasEndDate(): bool
     {
-        return $this->type === self::FIXED_TERM;
+        return self::typeHasEndDate($this->type);
+    }
+
+    public static function typeHasEndDate(?string $type): bool
+    {
+        return in_array($type, self::TYPES_WITH_END_DATE, true);
     }
 
     /**
-     * Seul un CDD sans résiliation se renouvelle, même arrivé à son terme (l'espace client rouvre alors).
+     * Seul un contrat à date de fin sans résiliation se renouvelle, même arrivé à son terme (l'espace client rouvre alors).
      */
     public function canBeRenewed(): bool
     {
-        return $this->isFixedTerm() && $this->terminated_on === null;
+        return $this->hasEndDate() && $this->terminated_on === null;
     }
 
     /**
-     * Nombre de jours avant la fin d'un CDD (0 le dernier jour, négatif une fois terminé), null sans échéance.
+     * Nombre de jours avant la fin du contrat (0 le dernier jour, négatif une fois terminé), null sans échéance.
      */
     public function daysUntilEnd(): ?int
     {
-        if (! $this->isFixedTerm() || $this->ends_on === null) {
+        if (! $this->hasEndDate() || $this->ends_on === null) {
             return null;
         }
 
@@ -148,15 +184,15 @@ class Contract extends Model
     }
 
     /**
-     * Un CDD prend fin le soir de sa date de fin : dès le lendemain, l'espace client est fermé.
+     * Un contrat à date de fin prend fin le soir de cette date : dès le lendemain, l'espace client est fermé.
      */
     public function hasExpired(): bool
     {
-        return $this->isFixedTerm() && $this->ends_on !== null && $this->ends_on->isBefore(today());
+        return $this->hasEndDate() && $this->ends_on !== null && $this->ends_on->isBefore(today());
     }
 
     /**
-     * Contrat terminé (CDD arrivé à son terme) ou résilié : l'espace client est fermé.
+     * Contrat terminé (arrivé à sa date de fin) ou résilié : l'espace client est fermé.
      */
     public function isClosed(): bool
     {
@@ -175,6 +211,14 @@ class Contract extends Model
     public function typeLabel(): string
     {
         return self::TYPES[$this->type] ?? $this->type;
+    }
+
+    /**
+     * « CDI », « CDD » ou « Consultance ».
+     */
+    public function shortTypeLabel(): string
+    {
+        return self::SHORT_TYPE_LABELS[$this->type] ?? $this->type;
     }
 
     /**

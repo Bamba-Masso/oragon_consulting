@@ -1,5 +1,5 @@
 {{--
-    Alerte de fin de CDD envoyée à l'adresse de l'entreprise.
+    Alerte de fin de contrat (CDD ou consultance) envoyée à l'adresse de l'entreprise.
     Variables : $contract, $organization, $contactAddress. Même présentation que mail/document-request.
 --}}
 <!DOCTYPE html>

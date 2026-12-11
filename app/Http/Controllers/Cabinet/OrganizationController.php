@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Cabinet;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreOrganizationRequest;
 use App\Http\Requests\UpdateOrganizationRequest;
+use App\Imports\OrganizationImport;
 use App\Models\Contract;
 use App\Models\Folder;
 use App\Models\Organization;
@@ -16,6 +17,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Maatwebsite\Excel\Exceptions\NoTypeDetectedException;
+use Maatwebsite\Excel\Facades\Excel;
+use PhpOffice\PhpSpreadsheet\Exception as SpreadsheetException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -199,5 +203,57 @@ class OrganizationController extends Controller
 
         return to_route('cabinet.organizations.index')
             ->with('status', 'L\'organisation a été supprimée.');
+    }
+
+    /**
+     * Page d'import des organisations depuis un fichier Excel : réservée à qui peut créer des organisations.
+     * Elle présente le modèle du fichier (OrganizationImport::COLUMNS) et le rapport du dernier import.
+     */
+    public function import(Request $request): View
+    {
+        Gate::authorize('create', Organization::class);
+
+        return view('cabinet.organizations.import', [
+            'columns' => OrganizationImport::COLUMNS,
+            'exampleRows' => OrganizationImport::EXAMPLE_ROWS,
+            'maxRows' => OrganizationImport::MAX_ROWS,
+            'importReport' => $request->session()->get('importReport'),
+        ]);
+    }
+
+    /**
+     * Importe les organisations du fichier : les lignes valides sont créées, les autres sont listées dans le rapport.
+     */
+    public function importOrganization(Request $request): RedirectResponse
+    {
+        Gate::authorize('create', Organization::class);
+
+        $request->validate([
+            'file' => ['required', 'file', 'extensions:xlsx,xls,csv', 'max:5120'],
+        ], [
+            'file.required' => 'Choisissez le fichier à importer.',
+            'file.file' => 'Le fichier n\'a pas pu être envoyé.',
+            'file.extensions' => 'Le fichier doit être au format .xlsx, .xls ou .csv.',
+            'file.max' => 'Le fichier ne doit pas dépasser 5 Mo.',
+        ]);
+
+        // La couleur des noms (client permanent) n'est lue qu'en dehors du mode « données seules ».
+        config(['excel.imports.read_only' => false]);
+
+        $import = new OrganizationImport($request->user());
+
+        try {
+            Excel::import($import, $request->file('file'));
+        } catch (SpreadsheetException|NoTypeDetectedException) {
+            return back()->withErrors(['file' => 'Le fichier n\'a pas pu être lu : vérifiez qu\'il s\'agit bien d\'un classeur Excel ou d\'un fichier CSV.']);
+        }
+
+        $report = $import->report();
+
+        if ($report['error'] !== null) {
+            return back()->withErrors(['file' => $report['error']]);
+        }
+
+        return to_route('cabinet.organizations.import')->with('importReport', $report);
     }
 }

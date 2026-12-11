@@ -32,9 +32,7 @@ class UserPolicy
         return $this->cabinetCan($user, 'create-users');
     }
 
-    /**
-     * Le compte d'un administrateur n'est modifiable que par un collaborateur qui gère les rôles.
-     */
+   
     public function update(User|ClientUser $user, User $collaborator): bool
     {
         if (! $this->cabinetCan($user, 'update-users')) {
