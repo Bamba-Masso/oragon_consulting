@@ -327,7 +327,8 @@
             method="DELETE"
             confirm-label="Supprimer"
         >
-            <strong class="font-semibold text-navy-900">{{ $organization->name }}</strong> sera retirée de la liste des organisations.
+            <strong class="font-semibold text-navy-900">{{ $organization->name }}</strong> sera retirée de la liste des organisations,
+            avec ses utilisateurs du portail, qui ne pourront plus se connecter.
             Une organisation qui a des dossiers ne peut pas être supprimée : désactivez-la plutôt.
         </x-confirm-modal>
     @endcan

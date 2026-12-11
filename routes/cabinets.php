@@ -64,7 +64,7 @@ Route::post('client-users/{client_user}/credentials', [ClientUserController::cla
     ->middleware('throttle:10,1')
     ->name('cabinet.client-users.credentials');
 Route::resource('client-users', ClientUserController::class)
-    ->only(['index', 'store', 'show', 'update'])
+    ->only(['index', 'store', 'show', 'update', 'destroy'])
     ->names('cabinet.client-users');
 
 Route::patch('users/{user}/activation', [UserController::class, 'toggleActivation'])

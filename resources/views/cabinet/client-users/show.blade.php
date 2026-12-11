@@ -22,6 +22,13 @@
                         {{ $clientUser->is_active ? 'Désactiver l\'accès' : 'Réactiver l\'accès' }}
                     </button>
                 @endcanany
+
+                @can('delete', $clientUser)
+                    <button type="button" data-modal-target="delete-client-user-{{ $clientUser->id }}" data-modal-toggle="delete-client-user-{{ $clientUser->id }}"
+                        class="inline-flex items-center px-4 py-2 rounded-xl border border-red-100 bg-white text-sm font-medium text-red-600 hover:bg-red-50 transition">
+                        Supprimer
+                    </button>
+                @endcan
             </div>
         </div>
 
@@ -91,4 +98,8 @@
     @canany(['lock', 'unlock'], $clientUser)
         @include('cabinet.client-users.activation', ['clientUser' => $clientUser])
     @endcanany
+
+    @can('delete', $clientUser)
+        @include('cabinet.client-users.delete', ['clientUser' => $clientUser])
+    @endcan
 </x-layouts.cabinet>

@@ -491,6 +491,47 @@ class ClientUserManagementTest extends TestCase
             ->assertSessionHasErrors('avatar');
     }
 
+    public function test_the_administrator_deletes_a_client_user_who_can_no_longer_sign_in(): void
+    {
+        $clientUser = ClientUser::factory()->withRole()->create(['first_name' => 'Aya', 'last_name' => 'Kouamé']);
+
+        $this->actingAs($this->administrator, 'cabinet')
+            ->get(route('cabinet.client-users.show', $clientUser))
+            ->assertOk()
+            ->assertSee('id="delete-client-user-'.$clientUser->id.'"', false)
+            ->assertSee(route('cabinet.client-users.destroy', $clientUser));
+
+        $this->actingAs($this->administrator, 'cabinet')
+            ->delete(route('cabinet.client-users.destroy', $clientUser))
+            ->assertRedirect(route('cabinet.client-users.index'))
+            ->assertSessionHas('status', 'L\'utilisateur Aya Kouamé a été supprimé.');
+
+        $this->assertSoftDeleted($clientUser);
+
+        $this->actingAs($this->administrator, 'cabinet')
+            ->get(route('cabinet.client-users.index'))
+            ->assertOk()
+            ->assertDontSee('Aya Kouamé');
+    }
+
+    public function test_only_the_administrator_can_delete_a_client_user_even_with_the_permission(): void
+    {
+        $clientUser = ClientUser::factory()->withRole()->create();
+        $director = User::factory()->withRole('direction')->create();
+        $director->givePermissionTo('delete-client-users');
+
+        $this->actingAs($director, 'cabinet')
+            ->get(route('cabinet.client-users.index'))
+            ->assertOk()
+            ->assertDontSee('delete-client-user-');
+
+        $this->actingAs($director, 'cabinet')
+            ->delete(route('cabinet.client-users.destroy', $clientUser))
+            ->assertForbidden();
+
+        $this->assertNotSoftDeleted($clientUser);
+    }
+
     public function test_the_access_email_embeds_the_cabinet_logo(): void
     {
         $mail = new ClientAccessCredentials(ClientUser::factory()->withRole()->create(), 'MotDePasse123');

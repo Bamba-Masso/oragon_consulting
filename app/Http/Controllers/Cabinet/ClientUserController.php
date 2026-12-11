@@ -206,4 +206,18 @@ class ClientUserController extends Controller
             ? "L'accès de {$clientUser->full_name} a été réactivé."
             : "L'accès de {$clientUser->full_name} a été désactivé : il ne peut plus se connecter.");
     }
+
+    /**
+     * Suppression logique (administrateur seulement) : l'utilisateur ne peut plus se connecter et libère sa place
+     * dans la limite d'accès de l'organisation ; ses documents et réponses restent dans les dossiers.
+     */
+    public function destroy(ClientUser $clientUser): RedirectResponse
+    {
+        Gate::authorize('delete', $clientUser);
+
+        $clientUser->delete();
+
+        return to_route('cabinet.client-users.index')
+            ->with('status', "L'utilisateur {$clientUser->full_name} a été supprimé.");
+    }
 }

@@ -210,15 +210,35 @@ class OrganizationManagementTest extends TestCase
         $this->assertNotSoftDeleted($organization);
     }
 
-    public function test_an_organization_without_folders_is_soft_deleted(): void
+    public function test_an_organization_without_folders_is_soft_deleted_with_its_portal_users(): void
     {
         $organization = Organization::factory()->create();
+        $clientUser = ClientUser::factory()->withRole()->for($organization)->create();
 
         $this->actingAs($this->administrator, 'cabinet')
             ->delete(route('cabinet.organizations.destroy', $organization))
             ->assertRedirect(route('cabinet.organizations.index'));
 
         $this->assertSoftDeleted($organization);
+        $this->assertSoftDeleted($clientUser);
+    }
+
+    public function test_only_the_administrator_can_delete_an_organization_even_with_the_permission(): void
+    {
+        $organization = Organization::factory()->create();
+        $director = User::factory()->withRole('direction')->create();
+        $director->givePermissionTo('delete-organizations');
+
+        $this->actingAs($director, 'cabinet')
+            ->get(route('cabinet.organizations.show', $organization))
+            ->assertOk()
+            ->assertDontSee('delete-organization-modal');
+
+        $this->actingAs($director, 'cabinet')
+            ->delete(route('cabinet.organizations.destroy', $organization))
+            ->assertForbidden();
+
+        $this->assertNotSoftDeleted($organization);
     }
 
     public function test_the_organization_page_only_lists_the_folders_the_collaborator_can_see(): void

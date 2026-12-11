@@ -54,9 +54,12 @@ class ClientUserPolicy
         return ! $clientUser->is_active && $this->cabinetCan($user, 'unlock-client-users');
     }
 
+    /**
+     * Supprimer l'utilisateur du portail : réservé à l'administrateur, même si la permission est accordée à un autre rôle.
+     */
     public function delete(User|ClientUser $user, ClientUser $clientUser): bool
     {
-        return $this->cabinetCan($user, 'delete-client-users');
+        return $this->cabinetCan($user, 'delete-client-users') && $user->hasRole(RolePolicy::ADMINISTRATOR_ROLE);
     }
 
     public function restore(User|ClientUser $user, ClientUser $clientUser): bool

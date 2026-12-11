@@ -49,9 +49,12 @@ class OrganizationPolicy
         return ! $organization->is_active && $this->cabinetCan($user, 'unlock-organizations');
     }
 
+    /**
+     * Supprimer l'organisation : réservé à l'administrateur, même si la permission est accordée à un autre rôle.
+     */
     public function delete(User|ClientUser $user, Organization $organization): bool
     {
-        return $this->cabinetCan($user, 'delete-organizations');
+        return $this->cabinetCan($user, 'delete-organizations') && $user->hasRole(RolePolicy::ADMINISTRATOR_ROLE);
     }
 
     public function restore(User|ClientUser $user, Organization $organization): bool

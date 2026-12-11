@@ -162,6 +162,14 @@
                                                     @endif
                                                 </button>
                                             @endcanany
+
+                                            @can('delete', $clientUser)
+                                                <button type="button" data-modal-target="delete-client-user-{{ $clientUser->id }}" data-modal-toggle="delete-client-user-{{ $clientUser->id }}"
+                                                    title="Supprimer" aria-label="Supprimer {{ $clientUser->full_name }}"
+                                                    class="p-2 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 transition">
+                                                    <i class="fa-regular fa-trash-can text-sm" aria-hidden="true"></i>
+                                                </button>
+                                            @endcan
                                         </div>
                                     </td>
                                 </tr>
@@ -183,6 +191,9 @@
                             :action="route('cabinet.client-users.credentials', $clientUser)" confirm-label="Renvoyer">
                             Un nouveau mot de passe temporaire sera créé et envoyé à {{ $clientUser->email }}. L'ancien mot de passe ne fonctionnera plus.
                         </x-confirm-modal>
+                    @endcan
+                    @can('delete', $clientUser)
+                        @include('cabinet.client-users.delete', ['clientUser' => $clientUser])
                     @endcan
                 @endforeach
 
