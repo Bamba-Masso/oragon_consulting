@@ -3,7 +3,6 @@
 namespace App\Policies;
 
 use App\Models\ClientUser;
-use App\Models\Role;
 use App\Models\User;
 
 /**
@@ -32,7 +31,6 @@ class UserPolicy
         return $this->cabinetCan($user, 'create-users');
     }
 
-   
     public function update(User|ClientUser $user, User $collaborator): bool
     {
         if (! $this->cabinetCan($user, 'update-users')) {
@@ -43,15 +41,12 @@ class UserPolicy
     }
 
     /**
-     * Attribuer un rôle : le rôle « administrateur » est réservé à ceux qui gèrent les rôles.
+     * Attribuer un rôle du cabinet (Role::cabinetLabels) : « administrateur » est réservé à ceux qui gèrent les rôles.
      */
     public function assignRole(User|ClientUser $user, string $role): bool
     {
-        if (! array_key_exists($role, Role::CABINET_LABELS)) {
-            return false;
-        }
-
-        return $role !== self::ADMINISTRATOR_ROLE || $this->cabinetCan($user, 'update-roles');
+        return $user instanceof User
+            && ($role !== self::ADMINISTRATOR_ROLE || $user->can('update-roles'));
     }
 
     /**

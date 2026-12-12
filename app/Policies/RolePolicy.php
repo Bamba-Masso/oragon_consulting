@@ -39,6 +39,32 @@ class RolePolicy
             : Response::allow();
     }
 
+    /**
+     * Créer un rôle du cabinet.
+     */
+    public function create(User|ClientUser $user): bool
+    {
+        return $this->isAdministrator($user);
+    }
+
+    /**
+     * Renommer un rôle du cabinet, sauf Administrateur. Le rôle du portail client est utilisé par l'application : il reste tel quel.
+     */
+    public function rename(User|ClientUser $user, Role $role): bool
+    {
+        return $this->isAdministrator($user)
+            && $role->guard_name === User::GUARD
+            && $role->name !== self::ADMINISTRATOR_ROLE;
+    }
+
+    /**
+     * Supprimer un rôle du cabinet : mêmes exceptions que pour le renommer.
+     */
+    public function delete(User|ClientUser $user, Role $role): bool
+    {
+        return $this->rename($user, $role);
+    }
+
     private function isAdministrator(User|ClientUser $user): bool
     {
         return $user instanceof User && $user->hasRole(self::ADMINISTRATOR_ROLE);

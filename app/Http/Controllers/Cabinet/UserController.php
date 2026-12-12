@@ -47,6 +47,7 @@ class UserController extends Controller
         $search = $request->string('search')->trim()->toString();
         $role = $request->string('role')->toString();
         $status = $request->string('status')->toString();
+        $roles = Role::cabinetLabels();
 
         $collaborators = User::query()
             ->with('roles')
@@ -55,7 +56,7 @@ class UserController extends Controller
                 'like',
                 "%{$search}%",
             ))
-            ->when(array_key_exists($role, Role::CABINET_LABELS), fn (Builder $query) => $query->role($role))
+            ->when(array_key_exists($role, $roles), fn (Builder $query) => $query->role($role))
             ->when($status === 'active', fn (Builder $query) => $query->where('is_active', true))
             ->when($status === 'inactive', fn (Builder $query) => $query->where('is_active', false))
             ->orderBy('last_name')
@@ -65,7 +66,7 @@ class UserController extends Controller
 
         return view('cabinet.users.index', [
             'collaborators' => $collaborators,
-            'roles' => Role::CABINET_LABELS,
+            'roles' => $roles,
             'assignableRoles' => $this->assignableRoles($request),
             'search' => $search,
             'role' => $role,
@@ -225,12 +226,14 @@ class UserController extends Controller
             return;
         }
 
+        $labels = Role::cabinetLabels();
+
         activity($user->getTable())
             ->performedOn($user)
             ->event('updated')
             ->withProperties([
-                'attributes' => ['role' => Role::labelFor($newRole)],
-                'old' => ['role' => $previousRole !== null ? Role::labelFor($previousRole) : null],
+                'attributes' => ['role' => $labels[$newRole] ?? $newRole],
+                'old' => ['role' => $previousRole !== null ? ($labels[$previousRole] ?? $previousRole) : null],
             ])
             ->log('updated');
     }
@@ -242,7 +245,7 @@ class UserController extends Controller
      */
     private function assignableRoles(Request $request): Collection
     {
-        return collect(Role::CABINET_LABELS)
+        return collect(Role::cabinetLabels())
             ->filter(fn (string $label, string $role): bool => $request->user()->can('assignRole', [User::class, $role]));
     }
 }

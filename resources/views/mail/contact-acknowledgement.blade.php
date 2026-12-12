@@ -68,7 +68,7 @@
                     <tr>
                         <td style="padding:20px 32px; border-top:1px solid #f1f5f9;">
                             <p style="margin:0; font-size:12px; line-height:18px; color:#94a3b8;">
-                                © {{ date('Y') }} {{ config('app.name') }} · Cocody Angré Château — Abidjan, Côte d'Ivoire
+                                © {{ date('Y') }} {{ config('app.name') }} · Cocody Angré les Oscars — Abidjan, Côte d'Ivoire
                             </p>
                         </td>
                     </tr>

@@ -93,7 +93,7 @@ class StoreUserRequest extends FormRequest
     protected function assignableRoles(): array
     {
         return array_values(array_filter(
-            array_keys(Role::CABINET_LABELS),
+            array_keys(Role::cabinetLabels()),
             fn (string $role): bool => $this->user()->can('assignRole', [User::class, $role]),
         ));
     }

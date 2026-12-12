@@ -86,8 +86,10 @@ Route::resource('services', ServiceController::class)
     ->only(['index', 'store', 'update', 'destroy'])
     ->names('cabinet.services');
 
+Route::patch('roles/{role}/name', [RoleController::class, 'rename'])
+    ->name('cabinet.roles.rename');
 Route::resource('roles', RoleController::class)
-    ->only(['index', 'show', 'update'])
+    ->only(['index', 'store', 'show', 'update', 'destroy'])
     ->names('cabinet.roles');
 
 Route::resource('folders', FolderController::class)

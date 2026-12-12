@@ -29,7 +29,7 @@ class HomePageTest extends TestCase
                 'Autres Services',
             ], false)
             ->assertSee('Externalisation de la paie')
-            ->assertSee('Cocody Angré Château')
+            ->assertSee('Cocody Angré les Oscars')
             ->assertSee('infos@oragonconsulting-ci.com')
             ->assertSee('www.oragonconsulting-ci.com');
     }

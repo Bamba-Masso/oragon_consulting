@@ -511,7 +511,11 @@ class ClientUserManagementTest extends TestCase
         $this->actingAs($this->administrator, 'cabinet')
             ->get(route('cabinet.client-users.index'))
             ->assertOk()
-            ->assertDontSee('Aya Kouamé');
+            ->assertDontSee($clientUser->email);
+
+        $this->post(route('client.login.store'), ['login' => $clientUser->email, 'password' => 'password'])
+            ->assertSessionHasErrors('login');
+        $this->assertGuest('client');
     }
 
     public function test_only_the_administrator_can_delete_a_client_user_even_with_the_permission(): void

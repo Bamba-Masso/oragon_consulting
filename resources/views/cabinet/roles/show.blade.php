@@ -1,4 +1,4 @@
-<x-layouts.cabinet :title="App\Models\Role::labelFor($role->name)">
+<x-layouts.cabinet :title="$role->displayLabel()">
     @php
         $canUpdate = auth('cabinet')->user()->can('update', $role);
         $checkedPermissions = session()->hasOldInput() ? (array) old('permissions', []) : $grantedPermissions;
@@ -16,7 +16,7 @@
 
         <section class="rounded-2xl bg-linear-to-r from-navy-900 to-navy-800 px-6 py-6 sm:px-8 text-white">
             <p class="text-xs text-white/60">{{ $isClientRole ? 'Portail client' : 'Cabinet' }}</p>
-            <h2 class="mt-1 text-xl font-bold tracking-tight">{{ App\Models\Role::labelFor($role->name) }}</h2>
+            <h2 class="mt-1 text-xl font-bold tracking-tight">{{ $role->displayLabel() }}</h2>
             <p class="mt-1 text-sm text-white/70">
                 {{ $usersCount }} {{ $usersCount > 1 ? 'utilisateurs ont' : 'utilisateur a' }} ce rôle.
             </p>

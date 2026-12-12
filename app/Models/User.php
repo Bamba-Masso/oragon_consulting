@@ -85,7 +85,7 @@ class User extends Authenticatable
      */
     protected function roleLabel(): Attribute
     {
-        return Attribute::get(fn (): ?string => ($role = $this->getRoleNames()->first()) ? Role::labelFor($role) : null);
+        return Attribute::get(fn (): ?string => $this->loadMissing('roles')->roles->first()?->displayLabel());
     }
 
     /**

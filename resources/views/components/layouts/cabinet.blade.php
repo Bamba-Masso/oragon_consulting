@@ -1,13 +1,12 @@
 @props(['title' => 'Tableau de bord'])
 @php
     $user = auth('cabinet')->user();
-    $role = $user->getRoleNames()->first();
 @endphp
 <x-layouts.dashboard
     :title="$title"
     space="Espace collaborateur"
     :user="$user"
-    :subtitle="$role ? ucfirst($role) : null"
+    :subtitle="$user->role_label"
     logout-route="cabinet.logout"
     profile-route="cabinet.profile"
     notifications-read-route="cabinet.notifications.read"

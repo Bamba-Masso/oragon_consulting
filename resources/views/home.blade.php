@@ -611,7 +611,7 @@
                                 <span class="w-10 h-10 rounded-xl bg-white/10 text-gold-500 flex items-center justify-center shrink-0">
                                     <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
                                 </span>
-                                <span>Cocody Angré Château — Abidjan, Côte d'Ivoire</span>
+                                <span>Cocody Angré les Oscars — Abidjan, Côte d'Ivoire</span>
                             </div>
                             <div class="flex items-center gap-3">
                                 <span class="w-10 h-10 rounded-xl bg-white/10 text-gold-500 flex items-center justify-center shrink-0">
