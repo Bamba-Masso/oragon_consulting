@@ -41,7 +41,7 @@ class FolderManagementTest extends TestCase
     public function test_an_administrator_can_view_all_folders_on_the_all_folder_page(): void
     {
         $administrator = User::factory()->withRole('administrateur')->create();
-        Folder::factory()->create(['title' => 'Dossier non affecté A']);
+        $firstFolder = Folder::factory()->create(['title' => 'Dossier non affecté A']);
         Folder::factory()->create(['title' => 'Dossier non affecté B']);
 
         $this->actingAs($administrator, 'cabinet')
@@ -55,6 +55,10 @@ class FolderManagementTest extends TestCase
             ->assertSee('Dossier non affecté A')
             ->assertSee('Dossier non affecté B')
             ->assertSee('Tous les dossiers');
+
+        $this->get(route('cabinet.folders.show', $firstFolder))
+            ->assertOk()
+            ->assertSee('Dossier non affecté A');
     }
 
     public function test_a_user_without_the_all_folder_permission_cannot_open_the_all_folder_page(): void

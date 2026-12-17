@@ -8,10 +8,9 @@ use App\Models\User;
 use Illuminate\Auth\Access\Response;
 
 /**
- * Autorisations sur les dossiers, en deux contrôles successifs :
- * 1. le périmètre (Folder::isVisibleTo) : hors périmètre, on répond 404 pour ne pas
- *    révéler l'existence du dossier, même si l'identifiant est modifié dans l'URL ;
- * 2. la permission du rôle (Spatie) : sans elle, on répond 403.
+ * Pour les actions, le périmètre (Folder::isVisibleTo) est vérifié avant la permission :
+ * hors périmètre, on répond 404 pour ne pas révéler l'existence du dossier.
+ * « viewAll-folder » permet de consulter les fiches hors périmètre sans élargir les actions.
  * Un dossier terminé reste consultable, mais plus aucune action n'y est possible (403).
  */
 class FolderPolicy
@@ -32,6 +31,10 @@ class FolderPolicy
 
     public function view(User|ClientUser $user, Folder $folder): Response
     {
+        if ($user instanceof User && $user->can('viewAll-folder') && $user->can('view-folders')) {
+            return Response::allow();
+        }
+
         return $this->onFolder($user, $folder, 'view-folders');
     }
 

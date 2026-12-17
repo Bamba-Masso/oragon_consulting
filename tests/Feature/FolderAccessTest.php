@@ -100,14 +100,15 @@ class FolderAccessTest extends TestCase
         $this->assertForbidden($director, 'update', $folders->first());
     }
 
-    public function test_the_administrator_does_not_see_the_content_of_folders_they_are_not_assigned_to(): void
+    public function test_the_administrator_can_view_but_not_edit_folders_outside_their_scope(): void
     {
         $administrator = User::factory()->withRole('administrateur')->create();
         $folder = Folder::factory()->create();
 
         $this->assertTrue($administrator->can('create', Folder::class));
         $this->assertSame(0, Folder::visibleTo($administrator)->count());
-        $this->assertHidden($administrator, 'view', $folder);
+        $this->assertTrue($this->inspect($administrator, 'view', $folder)->allowed());
+        $this->assertHidden($administrator, 'update', $folder);
     }
 
     public function test_a_soft_deleted_folder_can_only_be_restored_by_an_authorized_collaborator_of_its_scope(): void
