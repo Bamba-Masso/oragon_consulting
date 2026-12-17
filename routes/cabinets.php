@@ -94,6 +94,7 @@ Route::resource('roles', RoleController::class)
     ->only(['index', 'store', 'show', 'update', 'destroy'])
     ->names('cabinet.roles');
 
+Route::get('folders/all-folder', [FolderController::class, 'allFolder'])->name('cabinet.folders.all-folder');
 Route::resource('folders', FolderController::class)
     ->only(['index', 'store', 'show', 'update', 'destroy'])
     ->names('cabinet.folders');

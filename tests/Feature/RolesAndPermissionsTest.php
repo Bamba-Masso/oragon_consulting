@@ -75,4 +75,14 @@ class RolesAndPermissionsTest extends TestCase
             $this->assertSame($role->name === 'administrateur', $role->hasPermissionTo('update-roles'), $role->name);
         });
     }
+
+    public function test_only_the_administrator_can_view_all_folders(): void
+    {
+        Role::where('guard_name', User::GUARD)->get()->each(function (Role $role): void {
+            $this->assertSame($role->name === 'administrateur', $role->hasPermissionTo('viewAll-folder'), $role->name);
+        });
+
+        $permission = Permission::findByName('viewAll-folder', User::GUARD);
+        $this->assertSame('folders', $permission->module);
+    }
 }

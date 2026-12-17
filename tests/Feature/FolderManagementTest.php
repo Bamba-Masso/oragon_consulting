@@ -38,6 +38,34 @@ class FolderManagementTest extends TestCase
             ->assertDontSee('Bilan confidentiel');
     }
 
+    public function test_an_administrator_can_view_all_folders_on_the_all_folder_page(): void
+    {
+        $administrator = User::factory()->withRole('administrateur')->create();
+        Folder::factory()->create(['title' => 'Dossier non affecté A']);
+        Folder::factory()->create(['title' => 'Dossier non affecté B']);
+
+        $this->actingAs($administrator, 'cabinet')
+            ->get(route('cabinet.folders.index'))
+            ->assertOk()
+            ->assertSee(route('cabinet.folders.all-folder'), false)
+            ->assertDontSee('Dossier non affecté A');
+
+        $this->get(route('cabinet.folders.all-folder'))
+            ->assertOk()
+            ->assertSee('Dossier non affecté A')
+            ->assertSee('Dossier non affecté B')
+            ->assertSee('Tous les dossiers');
+    }
+
+    public function test_a_user_without_the_all_folder_permission_cannot_open_the_all_folder_page(): void
+    {
+        $director = User::factory()->withRole('direction')->create();
+
+        $this->actingAs($director, 'cabinet')
+            ->get(route('cabinet.folders.all-folder'))
+            ->assertForbidden();
+    }
+
     public function test_the_list_can_be_searched_and_filtered_by_status(): void
     {
         $director = User::factory()->withRole('direction')->create();

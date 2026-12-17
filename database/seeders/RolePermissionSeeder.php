@@ -30,6 +30,9 @@ class RolePermissionSeeder extends Seeder
                 ->syncPermissions($this->expand($modules));
         }
 
+        Role::findByName('administrateur', User::GUARD)
+            ->givePermissionTo('viewAll-folder');
+
         foreach (self::clientMatrix() as $roleName => $modules) {
             Role::findByName($roleName, ClientUser::GUARD)
                 ->syncPermissions($this->expand($modules));

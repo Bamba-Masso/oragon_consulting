@@ -28,13 +28,31 @@ class FolderController extends Controller
     {
         Gate::authorize('viewAny', Folder::class);
 
+        return $this->renderIndex($request);
+    }
+
+    public function allFolder(Request $request): View
+    {
+        Gate::authorize('viewAny', Folder::class);
+        Gate::authorize('viewAll-folder');
+
+        return $this->renderIndex($request, true);
+    }
+
+    private function renderIndex(Request $request, bool $allFolders = false): View
+    {
         $search = $request->string('search')->trim()->toString();
         $statusId = $request->string('status')->toString();
         $priorityId = $request->string('priority')->toString();
         $organizationId = $request->string('organization')->toString();
 
-        $folders = Folder::query()
-            ->visibleTo($request->user())
+        $folderQuery = Folder::query();
+
+        if (! $allFolders) {
+            $folderQuery->visibleTo($request->user());
+        }
+
+        $folders = $folderQuery
             ->with(['organization', 'status', 'priority', 'managers'])
             ->withCount([
                 'tasks as active_tasks_count' => fn (Builder $query) => $query->whereRelation('status', 'code', '!=', Task::CANCELLED),
@@ -52,6 +70,8 @@ class FolderController extends Controller
 
         return view('cabinet.folder.index', [
             'folders' => $folders,
+            'indexRoute' => $allFolders ? 'cabinet.folders.all-folder' : 'cabinet.folders.index',
+            'isAllFolders' => $allFolders,
             'statuses' => $this->folderStatuses()->pluck('name', 'id'),
             'priorities' => $this->priorities(),
             'organizations' => Organization::query()->orderBy('name')->pluck('name', 'id'),
@@ -128,11 +148,6 @@ class FolderController extends Controller
         ]);
     }
 
-    /**
-     * Le formulaire est une modale de la fiche (vue cabinet.folder.edit).
-     * L'équipe et le responsable ne changent que si le collaborateur a le droit d'affecter.
-     * Le statut n'est pas modifié ici : il suivra le parcours du dossier, à définir.
-     */
     public function update(UpdateFolderRequest $request, Folder $folder): RedirectResponse
     {
         $author = $request->user();

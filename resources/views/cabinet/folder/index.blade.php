@@ -1,7 +1,9 @@
-<x-layouts.cabinet title="Dossiers">
+<x-layouts.cabinet :title="$isAllFolders ? 'Tous les dossiers' : 'Dossiers'">
     @php
         $isFiltered = $search !== '' || $statusId !== '' || $priorityId !== '' || $organizationId !== '';
         $selectClass = 'rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 focus:border-gold-600 focus:outline-none focus:ring-4 focus:ring-gold-500/15 transition';
+        $canCreateFolders = auth()->user()->can('create', App\Models\Folder::class);
+        $canViewAllFolders = auth()->user()->can('viewAll-folder');
     @endphp
 
     <div class="space-y-6">
@@ -9,19 +11,38 @@
         <x-flash />
 
         {{-- Ouverture d'un dossier --}}
-        @can('create', App\Models\Folder::class)
-            <div class="flex justify-end">
-                <button data-modal-target="create-folder-modal" data-modal-toggle="create-folder-modal" type="button"
-                    class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold transition focus:outline-none focus:ring-4 focus:ring-gold-500/25">
-                    <i class="fa-solid fa-plus text-sm text-gold-500" aria-hidden="true"></i>
-                    Nouveau dossier
-                </button>
+        @if ($canCreateFolders || $canViewAllFolders)
+            <div class="flex flex-wrap justify-end gap-3">
+                @if ($canViewAllFolders)
+                    @if ($isAllFolders)
+                        <a href="{{ route('cabinet.folders.index') }}"
+                            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-navy-900 hover:bg-slate-50 transition focus:outline-none focus:ring-4 focus:ring-gold-500/25">
+                            Dossiers de mon périmètre
+                        </a>
+                    @else
+                        <a href="{{ route('cabinet.folders.all-folder') }}"
+                            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-navy-900 hover:bg-slate-50 transition focus:outline-none focus:ring-4 focus:ring-gold-500/25">
+                            Tous les dossiers
+                        </a>
+                    @endif
+                @endif
+
+                @if ($canCreateFolders)
+                    <button data-modal-target="create-folder-modal" data-modal-toggle="create-folder-modal" type="button"
+                        class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold transition focus:outline-none focus:ring-4 focus:ring-gold-500/25">
+                        <i class="fa-solid fa-plus text-sm text-gold-500" aria-hidden="true"></i>
+                        Nouveau dossier
+                    </button>
+                @endif
             </div>
+        @endif
+
+        @if ($canCreateFolders)
             @include('cabinet.folder.create')
-        @endcan
+        @endif
 
         {{-- Recherche et filtres, sur toute la largeur --}}
-        <form method="GET" action="{{ route('cabinet.folders.index') }}" class="flex flex-col lg:flex-row gap-3 w-full">
+        <form method="GET" action="{{ route($indexRoute) }}" class="flex flex-col lg:flex-row gap-3 w-full">
             <label for="search" class="sr-only">Rechercher</label>
             <div class="relative flex-1">
                 <i class="fa-solid fa-magnifying-glass text-sm absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true"></i>
@@ -65,7 +86,7 @@
                     <i class="fa-regular fa-folder text-3xl block text-slate-300" aria-hidden="true"></i>
                     <p class="mt-3 text-sm font-medium text-navy-900">Aucun dossier</p>
                     <p class="mt-1 text-sm text-slate-500">
-                        {{ $isFiltered ? 'Modifiez votre recherche ou vos filtres.' : 'Les dossiers qui vous sont confiés apparaîtront ici.' }}
+                        {{ $isFiltered ? 'Modifiez votre recherche ou vos filtres.' : ($isAllFolders ? 'Les dossiers apparaîtront ici.' : 'Les dossiers qui vous sont confiés apparaîtront ici.') }}
                     </p>
                 </div>
             @else

@@ -8,11 +8,9 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\PermissionRegistrar;
 
-
 class PermissionSeeder extends Seeder
 {
     /**
-     
      * @var array<string, list<string>>
      */
     private const CABINET_MODULES = [
@@ -31,7 +29,6 @@ class PermissionSeeder extends Seeder
     ];
 
     /**
-    
      * @var array<string, list<string>>
      */
     private const CLIENT_MODULES = [
@@ -52,6 +49,8 @@ class PermissionSeeder extends Seeder
                 Permission::findOrCreate("{$action}-{$module}", User::GUARD);
             }
         }
+
+        Permission::findOrCreate('viewAll-folder', User::GUARD);
 
         foreach (self::CLIENT_MODULES as $module => $actions) {
             foreach ($actions as $action) {

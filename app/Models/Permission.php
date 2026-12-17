@@ -80,7 +80,7 @@ class Permission extends SpatiePermission
      */
     protected function module(): Attribute
     {
-        return Attribute::get(fn (): string => Str::after($this->name, '-'));
+        return Attribute::get(fn (): string => $this->name === 'viewAll-folder' ? 'folders' : Str::after($this->name, '-'));
     }
 
     /**

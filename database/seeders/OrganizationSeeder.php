@@ -2,9 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\ClientUser;
-use App\Models\Contract;
-use App\Models\Organization;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -264,46 +261,46 @@ class OrganizationSeeder extends Seeder
             ],
         ];
 
-       foreach ($clients as $client) {
-    $attributes = [
-        'legal_form' => $client['legal_form'],
-        'registration_number' => $client['registration_number'],
-        'tax_number' => $client['tax_number'],
-        'email' => null,
-        'phone' => $client['phone'],
-        'address' => null,
-        'city' => 'Abidjan',
-        'is_active' => true,
-        'created_by' => $admin->id,
-        'updated_by' => $admin->id,
-        'deleted_at' => null,
-        'created_at' => $client['created_at'],
-        'updated_at' => $client['created_at'],
-        'stamp_path' => null,
-        'tax_regime' => $client['tax_regime'],
-        'tax_office' => $client['tax_office'],
-        'teledeclarant_number' => $client['teledeclarant_number'],
-        'accounting_post' => $client['accounting_post'],
-        'activity' => $client['activity'],
-        'activity_code' => $client['activity_code'],
-        'activity_started_on' => $client['activity_started_on'],
-    ];
+        foreach ($clients as $client) {
+            $attributes = [
+                'legal_form' => $client['legal_form'],
+                'registration_number' => $client['registration_number'],
+                'tax_number' => $client['tax_number'],
+                'email' => null,
+                'phone' => $client['phone'],
+                'address' => null,
+                'city' => 'Abidjan',
+                'is_active' => true,
+                'created_by' => $admin->id,
+                'updated_by' => $admin->id,
+                'deleted_at' => null,
+                'created_at' => $client['created_at'],
+                'updated_at' => $client['created_at'],
+                'stamp_path' => null,
+                'tax_regime' => $client['tax_regime'],
+                'tax_office' => $client['tax_office'],
+                'teledeclarant_number' => $client['teledeclarant_number'],
+                'accounting_post' => $client['accounting_post'],
+                'activity' => $client['activity'],
+                'activity_code' => $client['activity_code'],
+                'activity_started_on' => $client['activity_started_on'],
+            ];
 
-    $existing = DB::table($table)->where('name', $client['name'])->first();
+            $existing = DB::table($table)->where('name', $client['name'])->first();
 
-    if ($existing) {
-        // Mise à jour SANS toucher à l'id
-        DB::table($table)
-            ->where('id', $existing->id)
-            ->update($attributes);
-    } else {
-        // Création avec un nouvel UUID
-        DB::table($table)->insert(array_merge(
-            ['id' => (string) Str::uuid7(), 'name' => $client['name']],
-            $attributes
-        ));
+            if ($existing) {
+                // Mise à jour SANS toucher à l'id
+                DB::table($table)
+                    ->where('id', $existing->id)
+                    ->update($attributes);
+            } else {
+                // Création avec un nouvel UUID
+                DB::table($table)->insert(array_merge(
+                    ['id' => (string) Str::uuid7(), 'name' => $client['name']],
+                    $attributes
+                ));
+            }
+        }
+
     }
-}
-  
-     }
 }
