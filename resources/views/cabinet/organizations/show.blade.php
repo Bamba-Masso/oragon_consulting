@@ -13,7 +13,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <a href="{{ route('cabinet.organizations.index') }}" class="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-navy-900 transition">
                 <i class="fa-solid fa-chevron-left text-sm" aria-hidden="true"></i>
-                Organisations
+                Clients
             </a>
 
             <div class="flex flex-wrap gap-2">
@@ -93,7 +93,7 @@
                         @endif
                     </div>
                     @if ($contract)
-                        @can('update', $organization)
+                        @can('update', $contract)
                             <div class="flex flex-wrap gap-2">
                                 @if ($contract->canBeRenewed())
                                     <button type="button" data-modal-target="renew-contract-modal" data-modal-toggle="renew-contract-modal"
@@ -148,7 +148,7 @@
                             </div>
                             @if ($contractService->isActive())
                                 <span class="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">En cours</span>
-                                @can('update', $organization)
+                                @can('update', $contract)
                                     <button type="button" data-modal-target="end-contract-service-{{ $contractService->id }}" data-modal-toggle="end-contract-service-{{ $contractService->id }}"
                                         class="text-xs font-medium text-slate-500 hover:text-red-600 transition">
                                         Arrêter
@@ -179,7 +179,16 @@
                         </div>
                     @endif
                 @else
-                    <p class="px-6 py-8 text-center text-sm text-slate-500">Aucun contrat enregistré. Modifiez l'organisation pour en saisir un.</p>
+                    <div class="px-6 py-8 text-center">
+                        <p class="text-sm text-slate-500">Aucun contrat enregistré pour ce client.</p>
+                        @can('create', App\Models\Contract::class)
+                            <a href="{{ route('cabinet.contracts.index', ['organization' => $organization->id]) }}"
+                                class="mt-4 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold transition focus:outline-none focus:ring-4 focus:ring-gold-500/25">
+                                <i class="fa-solid fa-plus text-sm text-gold-500" aria-hidden="true"></i>
+                                Créer le contrat
+                            </a>
+                        @endcan
+                    </div>
                 @endif
             </section>
 
@@ -227,13 +236,13 @@
             @else
                 <div class="overflow-x-auto">
                     <table class="w-full text-sm">
-                        <thead class="bg-slate-50 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
+                        <thead class="bg-slate-50 text-left text-[11px] font-medium uppercase tracking-wide text-slate-500">
                             <tr>
-                                <th scope="col" class="px-6 sm:px-8 py-3">Nom</th>
-                                <th scope="col" class="hidden md:table-cell px-4 py-3">Fonction</th>
-                                <th scope="col" class="hidden lg:table-cell px-4 py-3">Téléphone</th>
-                                <th scope="col" class="hidden sm:table-cell px-4 py-3">Dernière connexion</th>
-                                <th scope="col" class="px-6 sm:px-8 py-3 text-right">Statut</th>
+                                <th scope="col" class="px-6 sm:px-8 py-2.5">Nom</th>
+                                <th scope="col" class="hidden md:table-cell px-4 py-2.5">Fonction</th>
+                                <th scope="col" class="hidden lg:table-cell px-4 py-2.5">Téléphone</th>
+                                <th scope="col" class="hidden sm:table-cell px-4 py-2.5">Dernière connexion</th>
+                                <th scope="col" class="px-6 sm:px-8 py-2.5 text-right">Statut</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
@@ -252,7 +261,7 @@
                                     </td>
                                     <td class="hidden md:table-cell px-4 py-3 text-slate-600">{{ $clientUser->job_title ?: '—' }}</td>
                                     <td class="hidden lg:table-cell px-4 py-3 text-slate-600 whitespace-nowrap">{{ $clientUser->phone ?: '—' }}</td>
-                                    <td class="hidden sm:table-cell px-4 py-3 text-slate-500 whitespace-nowrap">
+                                    <td class="hidden sm:table-cell px-4 py-3 text-slate-600 whitespace-nowrap">
                                         {{ $clientUser->last_login_at?->format('d/m/Y à H:i') ?? 'Jamais connecté' }}
                                     </td>
                                     <td class="px-6 sm:px-8 py-3 text-right">
@@ -335,7 +344,7 @@
 
     {{-- Renouvellement du contrat --}}
     @if ($organization->contract?->canBeRenewed())
-        @can('update', $organization)
+        @can('update', $organization->contract)
             <x-modal-form id="renew-contract-modal" title="Renouveler le contrat" max-width="max-w-lg" submit-label="Renouveler"
                 :action="route('cabinet.organizations.contract.renewals.store', $organization)"
                 :auto-open="$errors->renewContract->any()">
@@ -357,7 +366,7 @@
 
     {{-- Services du contrat --}}
     @if ($organization->contract)
-        @can('update', $organization)
+        @can('update', $organization->contract)
             @php
                 $activeServiceIds = $organization->contract->contractServices->filter->isActive()->pluck('service_id');
                 $availableServices = $services->except($activeServiceIds->all());

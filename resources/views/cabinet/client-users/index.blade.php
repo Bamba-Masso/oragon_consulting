@@ -70,7 +70,7 @@
                                 <th scope="col" class="px-5 py-2.5">Utilisateur</th>
                                 <th scope="col" class="hidden sm:table-cell w-1/5 px-3 py-2.5">Entreprise</th>
                                 <th scope="col" class="hidden xl:table-cell w-1/6 px-3 py-2.5">Fonction</th>
-                                <th scope="col" class="hidden lg:table-cell w-36 px-3 py-2.5">Dernière connexion</th>
+                                <th scope="col" class="hidden lg:table-cell w-44 px-3 py-2.5">Dernière connexion</th>
                                 <th scope="col" class="hidden md:table-cell w-28 px-3 py-2.5">Statut</th>
                                 <th scope="col" class="w-48 px-5 py-2.5 text-right">Actions</th>
                             </tr>
@@ -115,7 +115,7 @@
                                         @endif
                                     </td>
                                     <td class="hidden xl:table-cell px-3 py-3 text-slate-600 truncate" title="{{ $clientUser->job_title }}">{{ $clientUser->job_title ?: '—' }}</td>
-                                    <td class="hidden lg:table-cell px-3 py-3 text-xs text-slate-500">
+                                    <td class="hidden lg:table-cell px-3 py-3 text-slate-600 whitespace-nowrap">
                                         {{ $clientUser->last_login_at?->format('d/m/Y à H:i') ?? 'Jamais' }}
                                     </td>
                                     <td class="hidden md:table-cell px-3 py-3">

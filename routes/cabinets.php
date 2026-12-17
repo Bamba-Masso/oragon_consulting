@@ -44,7 +44,11 @@ Route::patch('organizations/{organization}/activation', [OrganizationController:
     ->name('cabinet.organizations.activation');
 Route::get('organizations/{organization}/stamp', [OrganizationController::class, 'stamp'])
     ->name('cabinet.organizations.stamp');
-Route::get('contracts', [ContractController::class, 'index'])->name('cabinet.contracts.index');
+Route::patch('contracts/{contract}/terminate', [ContractController::class, 'terminate'])
+    ->name('cabinet.contracts.terminate');
+Route::resource('contracts', ContractController::class)
+    ->only(['index', 'store', 'update', 'destroy'])
+    ->names('cabinet.contracts');
 Route::get('audit', [AuditLogController::class, 'index'])->name('cabinet.audit.index');
 Route::post('organizations/{organization}/contract/renewals', [ContractRenewalController::class, 'store'])
     ->name('cabinet.organizations.contract.renewals.store');
@@ -52,8 +56,6 @@ Route::post('organizations/{organization}/contract-services', [ContractServiceCo
     ->name('cabinet.organizations.contract-services.store');
 Route::patch('organizations/{organization}/contract-services/{contractService}/end', [ContractServiceController::class, 'end'])
     ->name('cabinet.organizations.contract-services.end');
-Route::get('organizations/import', [OrganizationController::class, 'import'])->name('cabinet.organizations.import');
-Route::post('organizations/import', [OrganizationController::class, 'importOrganization'])->name('cabinet.organizations.importOrganization');
 Route::resource('organizations', OrganizationController::class)
     ->except(['create'])
     ->names('cabinet.organizations');

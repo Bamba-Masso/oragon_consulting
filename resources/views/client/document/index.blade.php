@@ -45,7 +45,7 @@
                                     @endif
                                 </td>
                                 <td class="hidden sm:table-cell px-3 py-3 text-slate-600 truncate">{{ $document->category }}</td>
-                                <td class="hidden md:table-cell px-3 py-3 font-mono text-xs text-slate-600">{{ $document->folder->reference }}</td>
+                                <td class="hidden md:table-cell px-3 py-3 text-slate-600">{{ $document->folder->reference }}</td>
                                 <td class="hidden md:table-cell px-3 py-3 text-slate-600">{{ $document->published_at?->format('d/m/Y') }}</td>
                                 <td class="px-5 py-3">
                                     <div class="flex justify-end">

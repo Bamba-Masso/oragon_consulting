@@ -38,7 +38,7 @@ class RoleManagementTest extends TestCase
     public function test_only_the_administrator_reaches_the_roles_even_with_the_permission(): void
     {
         $direction = User::factory()->withRole('direction')->create();
-        $this->role('direction')->givePermissionTo('view-roles', 'update-roles');
+        $this->role('direction')->givePermissionTo('update-roles');
         $comptable = $this->role('comptable');
 
         $this->actingAs($direction, 'cabinet')->get(route('cabinet.roles.index'))->assertForbidden();
@@ -80,7 +80,7 @@ class RoleManagementTest extends TestCase
     public function test_a_role_only_receives_permissions_of_its_space_and_never_the_roles_management(): void
     {
         $this->actingAs($this->administrator, 'cabinet')
-            ->put(route('cabinet.roles.update', $this->role('client', ClientUser::GUARD)), ['permissions' => ['view-portal', 'assign-folders']])
+            ->put(route('cabinet.roles.update', $this->role('client', ClientUser::GUARD)), ['permissions' => ['view-folders', 'assign-folders']])
             ->assertSessionHasErrors('permissions.1');
 
         $this->actingAs($this->administrator, 'cabinet')
@@ -238,7 +238,7 @@ class RoleManagementTest extends TestCase
     public function test_only_the_administrator_creates_renames_and_deletes_roles(): void
     {
         $direction = User::factory()->withRole('direction')->create();
-        $this->role('direction')->givePermissionTo('create-roles', 'update-roles', 'delete-roles');
+        $this->role('direction')->givePermissionTo('update-roles');
         $role = $this->role('fiscaliste');
 
         $this->actingAs($direction, 'cabinet')->post(route('cabinet.roles.store'), ['label' => 'Stagiaire'])->assertForbidden();

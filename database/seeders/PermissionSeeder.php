@@ -8,52 +8,36 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\PermissionRegistrar;
 
-/**
- * Catalogue des permissions, nommées « {action}-{module} ».
- */
+
 class PermissionSeeder extends Seeder
 {
     /**
-     * Actions générées pour chaque module du cabinet.
-     *
-     * @var list<string>
-     */
-    private const BASE_ACTIONS = ['view', 'create', 'update', 'delete', 'restore', 'print', 'printList', 'lock', 'unlock'];
-
-    /**
-     * Modules du cabinet et leurs actions spécifiques (en plus de BASE_ACTIONS).
-     *
+     
      * @var array<string, list<string>>
      */
     private const CABINET_MODULES = [
-        'organizations' => [],
-        'client-users' => [],
-        'users' => [],
-        'roles' => [],
-        'folders' => ['viewAll', 'assign', 'review', 'approve', 'publish'],
-        'tasks' => ['viewAll', 'assign', 'complete'],
-        'documents' => ['upload', 'download', 'publish'],
-        'document-requests' => ['remind', 'respond'],
-        'anomalies' => ['review', 'resolve'],
-        'dashboards' => ['export'],
-        'audit' => ['export'],
-        'announcements' => [],
-        'services' => [],
+        'organizations' => ['view', 'create', 'update', 'delete', 'restore', 'lock', 'unlock'],
+        'client-users' => ['view', 'create', 'update', 'delete', 'restore', 'lock', 'unlock'],
+        'contracts' => ['view', 'create', 'update', 'delete', 'terminate'],
+        'users' => ['view', 'create', 'update', 'delete', 'restore', 'lock', 'unlock'],
+        'roles' => ['update'],
+        'folders' => ['view', 'viewAll', 'create', 'update', 'delete', 'restore', 'assign', 'review', 'approve', 'publish'],
+        'tasks' => ['view', 'viewAll', 'create', 'update', 'delete', 'assign'],
+        'documents' => ['view', 'delete', 'upload', 'download', 'publish'],
+        'document-requests' => ['view', 'create', 'update', 'remind', 'respond'],
+        'audit' => ['view'],
+        'announcements' => ['view', 'create', 'update', 'delete'],
+        'services' => ['view', 'create', 'update', 'delete'],
     ];
 
     /**
-     * Modules du portail client et leurs actions, listées explicitement :
-     * un client n'a jamais besoin des actions d'administration.
-     * Les tâches sont internes au cabinet : le client suit l'avancement de ses dossiers, pas leurs tâches.
-     *
+    
      * @var array<string, list<string>>
      */
     private const CLIENT_MODULES = [
-        'portal' => ['view'],
         'folders' => ['view'],
         'documents' => ['view', 'download', 'upload'],
         'document-requests' => ['view', 'respond'],
-        'comments' => ['view', 'create'],
     ];
 
     /**
@@ -63,8 +47,8 @@ class PermissionSeeder extends Seeder
     {
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
-        foreach (self::CABINET_MODULES as $module => $extraActions) {
-            foreach ([...self::BASE_ACTIONS, ...$extraActions] as $action) {
+        foreach (self::CABINET_MODULES as $module => $actions) {
+            foreach ($actions as $action) {
                 Permission::findOrCreate("{$action}-{$module}", User::GUARD);
             }
         }

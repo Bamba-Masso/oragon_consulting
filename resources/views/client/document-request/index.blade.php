@@ -48,7 +48,7 @@
                                         <p class="font-medium text-slate-500 truncate">{{ $documentRequest->title }}</p>
                                     @endif
                                     <p class="text-xs text-slate-500 truncate">
-                                        <span class="font-mono">{{ $documentRequest->reference }}</span> · {{ $documentRequest->folder->reference }}
+                                        {{ $documentRequest->reference }} · {{ $documentRequest->folder->reference }}
                                     </p>
                                 </td>
                                 <td class="hidden md:table-cell px-3 py-3 text-slate-600">{{ $documentRequest->created_at->format('d/m/Y') }}</td>

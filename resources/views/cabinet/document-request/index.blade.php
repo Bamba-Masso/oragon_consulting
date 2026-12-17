@@ -39,7 +39,7 @@
                     <tbody class="divide-y divide-slate-100">
                         @foreach ($documentRequests as $documentRequest)
                             <tr class="hover:bg-slate-50/60 transition">
-                                <td class="px-5 py-3 font-mono text-xs text-slate-600 whitespace-nowrap">{{ $documentRequest->reference }}</td>
+                                <td class="px-5 py-3 text-slate-600 whitespace-nowrap">{{ $documentRequest->reference }}</td>
                                 <td class="hidden lg:table-cell px-3 py-3 text-slate-600">{{ $documentRequest->created_at->format('d/m/Y') }}</td>
                                 <td class="px-3 py-3">
                                     <a href="{{ route('cabinet.document-requests.show', $documentRequest) }}" class="block font-medium text-navy-900 truncate hover:text-gold-700 transition">{{ $documentRequest->title }}</a>

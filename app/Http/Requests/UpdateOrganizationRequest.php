@@ -6,8 +6,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 
 /**
  * Mêmes règles et messages que la création, en ignorant l'organisation modifiée
- * pour les contrôles d'unicité. Les services du contrat se gèrent sur la fiche de l'organisation ;
- * la modification permet en plus de saisir une date de résiliation.
+ * pour les contrôles d'unicité. Le contrat se modifie depuis la page des contrats.
  */
 class UpdateOrganizationRequest extends StoreOrganizationRequest
 {
@@ -26,9 +25,6 @@ class UpdateOrganizationRequest extends StoreOrganizationRequest
      */
     public function rules(): array
     {
-        return [
-            ...$this->organizationRules($this->route('organization')),
-            'contract_terminated_on' => ['nullable', 'date', 'after_or_equal:contract_starts_on'],
-        ];
+        return $this->organizationRules($this->route('organization'));
     }
 }

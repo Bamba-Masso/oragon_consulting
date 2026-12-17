@@ -55,7 +55,7 @@
                                     </p>
                                 </td>
                                 <td class="hidden lg:table-cell px-3 py-3">
-                                    <a href="{{ route('cabinet.folders.show', $document->folder) }}" class="font-mono text-xs text-slate-600 hover:text-gold-700 transition">{{ $document->folder->reference }}</a>
+                                    <a href="{{ route('cabinet.folders.show', $document->folder) }}" class="text-slate-600 hover:text-gold-700 transition">{{ $document->folder->reference }}</a>
                                 </td>
                                 <td class="hidden md:table-cell px-3 py-3 text-slate-600 truncate">{{ $document->organization?->name ?? '—' }}</td>
                                 <td class="px-3 py-3">

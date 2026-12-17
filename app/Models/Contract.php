@@ -12,12 +12,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
-/**
- * Contrat de l'entreprise avec le cabinet (un par entreprise). Il décide de l'accès à l'espace client :
- * un CDI le laisse ouvert, un CDD ou une consultance le ferme au lendemain de sa date de fin, une résiliation le ferme à sa date.
- * Le code contrat (OC-année-séquence) est attribué automatiquement à la création.
- */
-#[Fillable(['type', 'starts_on', 'ends_on', 'terminated_on'])]
+
+#[Fillable(['organization_id','type', 'starts_on', 'ends_on', 'terminated_on'])]
 class Contract extends Model
 {
     /** @use HasFactory<ContractFactory> */
@@ -191,9 +187,7 @@ class Contract extends Model
         return $this->hasEndDate() && $this->ends_on !== null && $this->ends_on->isBefore(today());
     }
 
-    /**
-     * Contrat terminé (arrivé à sa date de fin) ou résilié : l'espace client est fermé.
-     */
+    
     public function isClosed(): bool
     {
         return $this->isTerminated() || $this->hasExpired();

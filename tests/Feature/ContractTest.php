@@ -28,7 +28,7 @@ class ContractTest extends TestCase
         $this->administrator = User::factory()->withRole('administrateur')->create();
     }
 
-    public function test_creating_an_organization_creates_its_contract_with_the_chosen_services(): void
+    public function test_a_client_is_created_alone_then_its_contract_with_the_chosen_services(): void
     {
         Contract::factory()->create(['number' => 'OC-'.now()->year.'-0007']);
         $accounting = Service::factory()->create(['name' => 'Comptabilité']);
@@ -41,22 +41,42 @@ class ContractTest extends TestCase
                 'tax_regime' => 'RSI',
                 'teledeclarant_number' => 'NTD-123456',
                 'activity_started_on' => '2024-03-01',
-                'contract_type' => 'cdd',
-                'contract_starts_on' => '2026-01-01',
-                'contract_ends_on' => '2026-12-31',
-                'services' => [$accounting->id, $taxation->id],
             ])
             ->assertSessionHasNoErrors();
 
         $organization = $this->createdOrganization();
-        $contract = $organization->contract;
-
         $this->assertSame('RSI', $organization->tax_regime);
         $this->assertSame('NTD-123456', $organization->teledeclarant_number);
+        $this->assertNull($organization->contract);
+
+        $this->actingAs($this->administrator, 'cabinet')
+            ->get(route('cabinet.organizations.show', $organization))
+            ->assertOk()
+            ->assertSee('Aucun contrat enregistré pour ce client.')
+            ->assertSee(route('cabinet.contracts.index', ['organization' => $organization->id]), false);
+
+        $this->actingAs($this->administrator, 'cabinet')
+            ->get(route('cabinet.contracts.index', ['organization' => $organization->id]))
+            ->assertOk()
+            ->assertSee('<option value="'.$organization->id.'" selected', false);
+
+        $this->actingAs($this->administrator, 'cabinet')
+            ->post(route('cabinet.contracts.store'), [
+                ...$this->contractData($organization),
+                'type' => 'cdd',
+                'ends_on' => '2026-12-31',
+                'max_client_users' => '5',
+                'services' => [$accounting->id, $taxation->id],
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('cabinet.contracts.index'));
+
+        $contract = $organization->refresh()->contract;
         $this->assertSame('OC-'.now()->year.'-0008', $contract->number);
         $this->assertSame(Contract::FIXED_TERM, $contract->type);
         $this->assertSame('2026-12-31', $contract->ends_on->toDateString());
         $this->assertSame($this->administrator->id, $contract->created_by);
+        $this->assertSame(5, $organization->max_client_users);
         $this->assertEqualsCanonicalizing(
             [$accounting->id, $taxation->id],
             $contract->contractServices()->pluck('service_id')->all(),
@@ -69,29 +89,38 @@ class ContractTest extends TestCase
             ->assertSee('Comptabilité')
             ->assertSee('Fiscalité')
             ->assertSee('NTD-123456')
-            ->assertSee('0 / 3');
+            ->assertSee('0 / 5');
+
+        $this->actingAs($this->administrator, 'cabinet')
+            ->post(route('cabinet.contracts.store'), $this->contractData($organization))
+            ->assertSessionHasErrorsIn('storeContract', ['organization_id' => 'Ce client a déjà un contrat.']);
+        $this->assertSame(1, Contract::where('organization_id', $organization->id)->count());
     }
 
     public function test_a_fixed_term_contract_needs_its_end_date_and_an_open_ended_one_has_none(): void
     {
-        $this->actingAs($this->administrator, 'cabinet')
-            ->post(route('cabinet.organizations.store'), [...$this->organizationData(), 'contract_type' => 'cdd'])
-            ->assertSessionHasErrors(['contract_ends_on' => 'Saisissez la date de fin du CDD.']);
+        $organization = Organization::factory()->create();
 
         $this->actingAs($this->administrator, 'cabinet')
-            ->post(route('cabinet.organizations.store'), [...$this->organizationData(), 'contract_ends_on' => '2020-01-01'])
+            ->post(route('cabinet.contracts.store'), [...$this->contractData($organization), 'type' => 'cdd'])
+            ->assertSessionHasErrorsIn('storeContract', ['ends_on' => 'Saisissez la date de fin du CDD.']);
+
+        $this->actingAs($this->administrator, 'cabinet')
+            ->post(route('cabinet.contracts.store'), [...$this->contractData($organization), 'ends_on' => '2020-01-01'])
             ->assertSessionHasNoErrors();
 
-        $this->assertNull($this->createdOrganization()->contract->ends_on);
+        $this->assertNull($organization->refresh()->contract->ends_on);
     }
 
     public function test_a_consulting_contract_may_have_no_end_date(): void
     {
+        $organization = Organization::factory()->create();
+
         $this->actingAs($this->administrator, 'cabinet')
-            ->post(route('cabinet.organizations.store'), [...$this->organizationData(), 'contract_type' => Contract::CONSULTING])
+            ->post(route('cabinet.contracts.store'), [...$this->contractData($organization), 'type' => Contract::CONSULTING])
             ->assertSessionHasNoErrors();
 
-        $contract = $this->createdOrganization()->contract;
+        $contract = $organization->refresh()->contract;
         $this->assertSame(Contract::CONSULTING, $contract->type);
         $this->assertNull($contract->ends_on);
         $this->assertNull($contract->daysUntilEnd());
@@ -103,15 +132,18 @@ class ContractTest extends TestCase
 
     public function test_a_consulting_contract_with_an_end_date_closes_the_client_space_once_ended(): void
     {
+        $organization = Organization::factory()->create();
+
         $this->actingAs($this->administrator, 'cabinet')
-            ->post(route('cabinet.organizations.store'), [
-                ...$this->organizationData(),
-                'contract_type' => Contract::CONSULTING,
-                'contract_ends_on' => today()->addMonth()->toDateString(),
+            ->post(route('cabinet.contracts.store'), [
+                ...$this->contractData($organization),
+                'type' => Contract::CONSULTING,
+                'starts_on' => today()->toDateString(),
+                'ends_on' => today()->addMonth()->toDateString(),
             ])
             ->assertSessionHasNoErrors();
 
-        $contract = $this->createdOrganization()->contract;
+        $contract = $organization->refresh()->contract;
         $this->assertSame(Contract::CONSULTING, $contract->type);
         $this->assertTrue($contract->ends_on->isSameDay(today()->addMonth()));
         $this->assertFalse($contract->isClosed());
@@ -120,27 +152,95 @@ class ContractTest extends TestCase
         $this->assertTrue($contract->refresh()->isClosed());
     }
 
-    public function test_updating_the_organization_updates_its_contract_without_changing_its_code(): void
+    public function test_updating_the_contract_keeps_its_code_and_the_client_untouched(): void
     {
         $contract = Contract::factory()->create();
         $number = $contract->number;
+        $organizationName = $contract->organization->name;
 
         $this->actingAs($this->administrator, 'cabinet')
-            ->put(route('cabinet.organizations.update', $contract->organization), [
-                ...$this->organizationData(),
-                'contract_type' => 'cdd',
-                'contract_starts_on' => '2026-01-01',
-                'contract_ends_on' => '2027-06-30',
-                'contract_terminated_on' => '2026-11-30',
+            ->from(route('cabinet.contracts.index'))
+            ->put(route('cabinet.contracts.update', $contract), [
+                'contract_id' => $contract->id,
+                'type' => 'cdd',
+                'starts_on' => '2026-01-01',
+                'ends_on' => '2027-06-30',
+                'max_client_users' => '4',
             ])
-            ->assertSessionHasNoErrors();
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('cabinet.contracts.index'));
 
         $contract->refresh();
         $this->assertSame($number, $contract->number);
         $this->assertSame(Contract::FIXED_TERM, $contract->type);
         $this->assertSame('2027-06-30', $contract->ends_on->toDateString());
-        $this->assertSame('2026-11-30', $contract->terminated_on->toDateString());
+        $this->assertSame(4, $contract->organization->max_client_users);
+        $this->assertSame($organizationName, $contract->organization->name);
+    }
+
+    public function test_a_terminated_contract_closes_the_client_space_and_cannot_be_terminated_twice(): void
+    {
+        $contract = Contract::factory()->create(['starts_on' => '2026-01-01']);
+
+        $this->actingAs($this->administrator, 'cabinet')
+            ->patch(route('cabinet.contracts.terminate', $contract), ['terminated_on' => '2025-12-31'])
+            ->assertSessionHasErrorsIn('terminateContract', ['terminated_on' => 'La résiliation ne peut pas précéder le début du contrat.']);
+
+        $this->actingAs($this->administrator, 'cabinet')
+            ->patch(route('cabinet.contracts.terminate', $contract), ['terminated_on' => today()->toDateString()])
+            ->assertSessionHasNoErrors();
+
+        $contract->refresh();
+        $this->assertTrue($contract->terminated_on->isToday());
         $this->assertTrue($contract->isClosed());
+
+        $this->actingAs($this->administrator, 'cabinet')
+            ->patch(route('cabinet.contracts.terminate', $contract), ['terminated_on' => today()->toDateString()])
+            ->assertForbidden();
+    }
+
+    public function test_deleting_a_contract_keeps_the_client_without_contract(): void
+    {
+        $contractService = ContractService::factory()->create();
+        $contract = $contractService->contract;
+        $organization = $contract->organization;
+
+        $this->actingAs($this->administrator, 'cabinet')
+            ->delete(route('cabinet.contracts.destroy', $contract))
+            ->assertRedirect(route('cabinet.contracts.index'));
+
+        $this->assertModelMissing($contract);
+        $this->assertModelMissing($contractService);
+        $this->assertModelExists($organization);
+        $this->assertNull($organization->refresh()->contract);
+    }
+
+    public function test_a_collaborator_who_only_views_contracts_cannot_change_them(): void
+    {
+        $manager = User::factory()->withRole('manager')->create();
+        $contract = Contract::factory()->create();
+
+        $this->actingAs($manager, 'cabinet')
+            ->get(route('cabinet.contracts.index'))
+            ->assertOk()
+            ->assertDontSee('create-contract-modal')
+            ->assertDontSee(route('cabinet.contracts.update', $contract));
+
+        $this->actingAs($manager, 'cabinet')
+            ->post(route('cabinet.contracts.store'), $this->contractData(Organization::factory()->create()))
+            ->assertForbidden();
+        $this->actingAs($manager, 'cabinet')
+            ->put(route('cabinet.contracts.update', $contract), ['type' => 'cdi', 'starts_on' => '2026-01-01', 'max_client_users' => '3'])
+            ->assertForbidden();
+        $this->actingAs($manager, 'cabinet')
+            ->patch(route('cabinet.contracts.terminate', $contract), ['terminated_on' => today()->toDateString()])
+            ->assertForbidden();
+        $this->actingAs($manager, 'cabinet')
+            ->delete(route('cabinet.contracts.destroy', $contract))
+            ->assertForbidden();
+
+        $this->assertModelExists($contract);
+        $this->assertNull($contract->refresh()->terminated_on);
     }
 
     public function test_a_service_is_added_to_the_contract_then_stopped_and_kept_in_the_history(): void
@@ -262,14 +362,15 @@ class ContractTest extends TestCase
     public function test_the_limit_cannot_go_below_the_number_of_active_accounts(): void
     {
         $organization = Organization::factory()->create(['max_client_users' => 3]);
+        $contract = Contract::factory()->for($organization)->create();
         ClientUser::factory()->count(2)->for($organization)->create();
 
         $this->actingAs($this->administrator, 'cabinet')
-            ->put(route('cabinet.organizations.update', $organization), [...$this->organizationData(), 'max_client_users' => '1'])
-            ->assertSessionHasErrors(['max_client_users' => "L'organisation a déjà 2 comptes actifs : désactivez-en avant de réduire la limite."]);
+            ->put(route('cabinet.contracts.update', $contract), [...$this->contractData($organization), 'max_client_users' => '1'])
+            ->assertSessionHasErrorsIn('updateContract', ['max_client_users' => 'Le client a déjà 2 comptes actifs : désactivez-en avant de réduire la limite.']);
 
         $this->actingAs($this->administrator, 'cabinet')
-            ->put(route('cabinet.organizations.update', $organization), [...$this->organizationData(), 'max_client_users' => '2'])
+            ->put(route('cabinet.contracts.update', $contract), [...$this->contractData($organization), 'max_client_users' => '2'])
             ->assertSessionHasNoErrors();
 
         $this->assertSame(2, $organization->refresh()->max_client_users);
@@ -294,9 +395,19 @@ class ContractTest extends TestCase
             'phone' => '+225 07 00 00 00 01',
             'address' => 'Plateau',
             'city' => 'Abidjan',
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function contractData(Organization $organization): array
+    {
+        return [
+            'organization_id' => $organization->id,
+            'type' => 'cdi',
+            'starts_on' => '2026-01-01',
             'max_client_users' => '3',
-            'contract_type' => 'cdi',
-            'contract_starts_on' => '2026-01-01',
         ];
     }
 

@@ -1,7 +1,4 @@
-{{--
-    Liste déroulante avec libellé, valeur précédente (old) et message d'erreur.
-    $options : [valeur => libellé]. Options id et submitted : voir x-form.input.
---}}
+
 @props([
     'name',
     'label',

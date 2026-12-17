@@ -1,5 +1,18 @@
 <x-layouts.cabinet title="Contrats">
     <div class="space-y-6">
+        <x-flash />
+
+        {{-- Ajout --}}
+        @can('create', App\Models\Contract::class)
+            <div class="flex justify-end">
+                <button type="button" data-modal-target="create-contract-modal" data-modal-toggle="create-contract-modal"
+                    class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold transition focus:outline-none focus:ring-4 focus:ring-gold-500/25">
+                    <i class="fa-solid fa-plus text-sm text-gold-500" aria-hidden="true"></i>
+                    Nouveau contrat
+                </button>
+            </div>
+            @include('cabinet.contracts.create')
+        @endcan
 
         {{-- Recherche et filtre par type --}}
         <form method="GET" action="{{ route('cabinet.contracts.index') }}" class="flex flex-col sm:flex-row gap-3 w-full">
@@ -55,7 +68,7 @@
                                     </a>
                                 </td>
 
-                                <td class="px-3 py-3 font-semibold text-navy-900 whitespace-nowrap">{{ $contract->number }}</td>
+                                <td class="px-3 py-3 text-slate-600 whitespace-nowrap">{{ $contract->number }}</td>
 
                                 <td class="hidden lg:table-cell px-3 py-3 text-slate-600 whitespace-nowrap">{{ $contract->created_at?->format('d/m/Y') ?? '—' }}</td>
 
@@ -85,19 +98,60 @@
                                 </td>
 
                                 <td class="px-5 py-3">
-                                    <div class="flex justify-end">
+                                    <div class="flex items-center justify-end gap-1">
                                         <a href="{{ route('cabinet.organizations.show', $contract->organization) }}"
                                             title="Voir"
                                             aria-label="Voir le contrat {{ $contract->number }} de {{ $contract->organization->name }}"
                                             class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-navy-900 transition">
                                             <i class="fa-regular fa-eye text-sm" aria-hidden="true"></i>
                                         </a>
+
+                                        @can('update', $contract)
+                                            <button type="button" data-modal-target="edit-contract-{{ $contract->id }}" data-modal-toggle="edit-contract-{{ $contract->id }}"
+                                                title="Modifier" aria-label="Modifier le contrat {{ $contract->number }}"
+                                                class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-navy-900 transition">
+                                                <i class="fa-regular fa-pen-to-square text-sm" aria-hidden="true"></i>
+                                            </button>
+                                        @endcan
+
+                                        @can('terminate', $contract)
+                                            <button type="button" data-modal-target="terminate-contract-{{ $contract->id }}" data-modal-toggle="terminate-contract-{{ $contract->id }}"
+                                                title="Résilier" aria-label="Résilier le contrat {{ $contract->number }}"
+                                                class="p-2 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 transition">
+                                                <i class="fa-solid fa-ban text-sm" aria-hidden="true"></i>
+                                            </button>
+                                        @endcan
+
+                                        @can('delete', $contract)
+                                            <button type="button" data-modal-target="delete-contract-{{ $contract->id }}" data-modal-toggle="delete-contract-{{ $contract->id }}"
+                                                title="Supprimer" aria-label="Supprimer le contrat {{ $contract->number }}"
+                                                class="p-2 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 transition">
+                                                <i class="fa-regular fa-trash-can text-sm" aria-hidden="true"></i>
+                                            </button>
+                                        @endcan
                                     </div>
                                 </td>
                             </tr>
                         @endforeach
                     </tbody>
                 </table>
+
+                {{-- Modales de modification, de résiliation et de suppression (hors du tableau : une div n'a pas sa place dans un tbody) --}}
+                @foreach ($contracts as $contract)
+                    @can('update', $contract)
+                        @include('cabinet.contracts.edit', ['contract' => $contract])
+                    @endcan
+                    @can('terminate', $contract)
+                        @include('cabinet.contracts.terminate', ['contract' => $contract])
+                    @endcan
+                    @can('delete', $contract)
+                        <x-confirm-modal :id="'delete-contract-'.$contract->id" title="Supprimer le contrat ?"
+                            :action="route('cabinet.contracts.destroy', $contract)" method="DELETE" confirm-label="Supprimer">
+                            Le contrat {{ $contract->number }} de {{ $contract->organization->name }} sera supprimé avec ses services et ses renouvellements.
+                            Le client reste enregistré, sans contrat.
+                        </x-confirm-modal>
+                    @endcan
+                @endforeach
             @endif
         </div>
 

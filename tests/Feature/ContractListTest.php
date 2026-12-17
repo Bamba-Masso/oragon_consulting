@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Contract;
 use App\Models\Organization;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -83,7 +84,7 @@ class ContractListTest extends TestCase
             ->assertDontSee($openEnded->number);
     }
 
-    public function test_a_collaborator_who_cannot_view_organizations_has_neither_the_tab_nor_the_page(): void
+    public function test_a_collaborator_who_cannot_view_contracts_has_neither_the_tab_nor_the_page(): void
     {
         $accountant = User::factory()->withRole('comptable')->create();
 
@@ -94,5 +95,32 @@ class ContractListTest extends TestCase
         $this->actingAs($accountant, 'cabinet')
             ->get(route('cabinet.dashboard'))
             ->assertDontSee(route('cabinet.contracts.index'));
+
+        Role::findByName('comptable', User::GUARD)->givePermissionTo('view-contracts');
+
+        $this->actingAs($accountant->fresh(), 'cabinet')
+            ->get(route('cabinet.contracts.index'))
+            ->assertOk();
+
+        $this->actingAs($accountant->fresh(), 'cabinet')
+            ->get(route('cabinet.dashboard'))
+            ->assertSee(route('cabinet.contracts.index'));
+    }
+
+    public function test_contract_actions_follow_their_own_permissions(): void
+    {
+        $administrator = User::factory()->withRole('administrateur')->create();
+        $manager = User::factory()->withRole('manager')->create();
+        $contract = Contract::factory()->create();
+        $terminatedContract = Contract::factory()->terminated()->create();
+
+        foreach (['view', 'update', 'delete', 'terminate'] as $ability) {
+            $this->assertTrue($administrator->can($ability, $contract), "L'administrateur doit pouvoir : {$ability}");
+            $this->assertSame($ability === 'view', $manager->can($ability, $contract), "Le manager, action : {$ability}");
+        }
+
+        $this->assertTrue($administrator->can('create', Contract::class));
+        $this->assertFalse($manager->can('create', Contract::class));
+        $this->assertFalse($administrator->can('terminate', $terminatedContract));
     }
 }

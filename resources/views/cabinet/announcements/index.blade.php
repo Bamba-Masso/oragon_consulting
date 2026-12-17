@@ -60,10 +60,10 @@
                                         <a href="{{ $announcement->link_url }}" target="_blank" rel="noopener" class="block text-xs text-gold-700 hover:text-gold-600 truncate transition">{{ $announcement->link_url }}</a>
                                     @endif
                                 </td>
-                                <td class="hidden lg:table-cell px-3 py-3 text-xs text-slate-500">
+                                <td class="hidden lg:table-cell px-3 py-3 text-slate-600">
                                     {{ $announcement->created_at->format('d/m/Y') }}
                                     @if ($announcement->creator)
-                                        <span class="block truncate">par {{ $announcement->creator->full_name }}</span>
+                                        <span class="block text-xs text-slate-500 truncate">par {{ $announcement->creator->full_name }}</span>
                                     @endif
                                 </td>
                                 <td class="hidden md:table-cell px-3 py-3">

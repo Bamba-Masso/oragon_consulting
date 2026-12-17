@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Imports\OrganizationImport;
 use App\Models\ClientUser;
 use App\Models\Folder;
 use App\Models\Organization;
@@ -44,30 +43,19 @@ class OrganizationManagementTest extends TestCase
             ->assertDontSee('Société Ivoirienne de Cacao');
     }
 
-    public function test_only_collaborators_who_can_create_organizations_reach_the_import_page(): void
+    public function test_the_organization_list_displays_clients_as_cards(): void
     {
-        $this->actingAs($this->administrator, 'cabinet')
-            ->get(route('cabinet.organizations.index'))
-            ->assertSee(route('cabinet.organizations.import'));
+        $organization = Organization::factory()->create(['name' => 'Société Test']);
 
         $this->actingAs($this->administrator, 'cabinet')
-            ->get(route('cabinet.organizations.import'))
+            ->get(route('cabinet.organizations.index', ['search' => 'Société Test']))
             ->assertOk()
-            ->assertSee('action="'.route('cabinet.organizations.importOrganization').'"', false)
-            ->assertSee('type="file"', false)
-            ->assertSeeInOrder(array_keys(OrganizationImport::COLUMNS))
-            ->assertSee(OrganizationImport::EXAMPLE_ROWS[0]['values']['Nom & Prénoms']);
-
-        $secretary = User::factory()->withRole('secretaire')->create();
-
-        $this->actingAs($secretary, 'cabinet')
-            ->get(route('cabinet.organizations.index'))
-            ->assertOk()
-            ->assertDontSee(route('cabinet.organizations.import'));
-
-        $this->actingAs($secretary, 'cabinet')
-            ->get(route('cabinet.organizations.import'))
-            ->assertForbidden();
+            ->assertSee('grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3', false)
+            ->assertSee('group flex flex-col overflow-hidden bg-white rounded-2xl', false)
+            ->assertSee('SO')
+            ->assertSee('Société Test')
+            ->assertSee(route('cabinet.organizations.show', $organization), false)
+            ->assertDontSee('<table', false);
     }
 
     public function test_access_follows_the_permissions_of_the_role(): void
@@ -270,9 +258,6 @@ class OrganizationManagementTest extends TestCase
             'phone' => '+225 07 00 00 00 00',
             'address' => 'Cocody, Rue des Jardins',
             'city' => 'Abidjan',
-            'max_client_users' => '3',
-            'contract_type' => 'cdi',
-            'contract_starts_on' => '2026-01-01',
         ];
     }
 }

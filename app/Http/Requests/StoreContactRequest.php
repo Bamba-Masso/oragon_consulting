@@ -9,10 +9,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\Rule;
 use Throwable;
 
-/**
- * Formulaire « Échangeons sur vos projets » de la page d'accueil, ouvert aux visiteurs.
- * La case reCAPTCHA (v2) est vérifiée auprès de Google avant tout envoi d'e-mail.
- */
+
 class StoreContactRequest extends FormRequest
 {
     /**

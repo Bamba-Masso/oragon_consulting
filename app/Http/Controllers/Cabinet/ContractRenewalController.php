@@ -19,10 +19,10 @@ class ContractRenewalController extends Controller
 {
     public function store(Request $request, Organization $organization): RedirectResponse
     {
-        Gate::authorize('update', $organization);
-
         $contract = $organization->contract;
         abort_if($contract === null, 404);
+
+        Gate::authorize('update', $contract);
 
         if (! $contract->canBeRenewed()) {
             return to_route('cabinet.organizations.show', $organization)

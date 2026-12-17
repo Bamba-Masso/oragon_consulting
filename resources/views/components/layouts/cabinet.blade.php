@@ -34,12 +34,14 @@
             @endif
         @endif
 
-        @if ($user->canAny(['view-organizations', 'view-client-users', 'view-services']))
+        @if ($user->canAny(['view-organizations', 'view-contracts', 'view-client-users', 'view-services']))
             <p class="px-3 pt-6 pb-2 text-[11px] font-semibold uppercase tracking-[0.15em] text-slate-400">Clients</p>
             @if ($user->can('view-organizations'))
-                <x-nav-link :href="route('cabinet.organizations.index')" :active="request()->routeIs('cabinet.organizations.*')" icon="building">Organisations</x-nav-link>
-                <x-nav-link :href="route('cabinet.contracts.index')" :active="request()->routeIs('cabinet.contracts.*')" icon="contract">Contrats</x-nav-link>
+                <x-nav-link :href="route('cabinet.organizations.index')" :active="request()->routeIs('cabinet.organizations.*')" icon="building">Clients</x-nav-link>
             @endif
+            @can('viewAny', App\Models\Contract::class)
+                <x-nav-link :href="route('cabinet.contracts.index')" :active="request()->routeIs('cabinet.contracts.*')" icon="contract">Contrats</x-nav-link>
+            @endcan
             @if ($user->can('view-client-users'))
                 <x-nav-link :href="route('cabinet.client-users.index')" :active="request()->routeIs('cabinet.client-users.*')" icon="users">Utilisateurs clients</x-nav-link>
             @endif

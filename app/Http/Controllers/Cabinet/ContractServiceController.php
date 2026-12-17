@@ -12,18 +12,14 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
-/**
- * Services souscrits dans le contrat d'une organisation : ajout d'un service et arrêt d'un service en cours.
- * Un service arrêté reste listé avec sa date de fin (historique du contrat).
- */
 class ContractServiceController extends Controller
 {
     public function store(Request $request, Organization $organization): RedirectResponse
     {
-        Gate::authorize('update', $organization);
-
         $contract = $organization->contract;
         abort_if($contract === null, 404);
+
+        Gate::authorize('update', $contract);
 
         $validated = $request->validateWithBag('addContractService', [
             'service_id' => ['required', 'uuid', Rule::exists(Service::class, 'id')],
@@ -55,9 +51,9 @@ class ContractServiceController extends Controller
      */
     public function end(Organization $organization, ContractService $contractService): RedirectResponse
     {
-        Gate::authorize('update', $organization);
-
         abort_unless($contractService->contract->organization_id === $organization->id, 404);
+
+        Gate::authorize('update', $contractService->contract);
 
         if ($contractService->isActive()) {
             $contractService->ends_on = today();

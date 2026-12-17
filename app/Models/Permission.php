@@ -20,16 +20,13 @@ class Permission extends SpatiePermission
      * @var array<string, string>
      */
     public const MODULE_LABELS = [
-        'portal' => 'Portail client',
         'folders' => 'Dossiers',
         'tasks' => 'Tâches',
         'documents' => 'Documents',
         'document-requests' => 'Demandes de pièces',
-        'comments' => 'Commentaires',
-        'anomalies' => 'Anomalies',
-        'dashboards' => 'Tableaux de bord',
         'announcements' => 'Annonces',
         'organizations' => 'Organisations',
+        'contracts' => 'Contrats',
         'services' => 'Services',
         'client-users' => 'Utilisateurs clients',
         'users' => 'Collaborateurs',
@@ -48,9 +45,9 @@ class Permission extends SpatiePermission
         'create' => 'Créer',
         'update' => 'Modifier',
         'delete' => 'Supprimer',
+        'terminate' => 'Résilier',
         'restore' => 'Restaurer',
         'assign' => 'Affecter',
-        'complete' => 'Terminer',
         'upload' => 'Déposer',
         'download' => 'Télécharger',
         'publish' => 'Envoyer au client',
@@ -58,12 +55,8 @@ class Permission extends SpatiePermission
         'respond' => 'Répondre',
         'review' => 'Réviser',
         'approve' => 'Approuver',
-        'resolve' => 'Résoudre',
         'lock' => 'Désactiver',
         'unlock' => 'Réactiver',
-        'print' => 'Imprimer',
-        'printList' => 'Imprimer la liste',
-        'export' => 'Exporter',
     ];
 
     /**

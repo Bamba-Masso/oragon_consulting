@@ -1,20 +1,15 @@
-<x-layouts.cabinet title="Organisations">
+<x-layouts.cabinet title="Clients">
     <div class="space-y-6">
 
         <x-flash />
 
         {{-- Ajout --}}
         @can('create', App\Models\Organization::class)
-            <div class="flex flex-col sm:flex-row sm:justify-end gap-3">
-                <a href="{{ route('cabinet.organizations.import') }}"
-                    class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-navy-900 hover:bg-slate-50 transition focus:outline-none focus:ring-4 focus:ring-gold-500/25">
-                    <i class="fa-solid fa-file-import text-sm text-gold-600" aria-hidden="true"></i>
-                    Importer
-                </a>
+            <div class="flex justify-end">
                 <button type="button" data-modal-target="create-organization-modal" data-modal-toggle="create-organization-modal"
                     class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold transition focus:outline-none focus:ring-4 focus:ring-gold-500/25">
                     <i class="fa-solid fa-plus text-sm text-gold-500" aria-hidden="true"></i>
-                    Nouvelle organisation
+                    Nouveau client
                 </button>
             </div>
             @include('cabinet.organizations.create')
@@ -54,28 +49,39 @@
                     </p>
                 </div>
             @else
-                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3">
                     @foreach ($organizations as $organization)
+                        @php
+                            $details = implode(' · ', array_filter([$organization->legal_form, $organization->city]));
+                            $initials = mb_strtoupper(mb_substr(trim($organization->name), 0, 2));
+                        @endphp
                         <a href="{{ route('cabinet.organizations.show', $organization) }}"
                             class="group flex flex-col overflow-hidden bg-white rounded-2xl ring-1 ring-gold-500/50 shadow-md shadow-navy-900/5 hover:ring-gold-500 hover:shadow-lg hover:shadow-navy-900/10 transition focus:outline-none focus:ring-2 focus:ring-gold-500/50">
                             <span class="h-1.5 bg-navy-900" aria-hidden="true"></span>
-                            <div class="p-5 flex-1">
+                            <div class="p-4 flex-1">
                                 <div class="flex items-start justify-between gap-3">
-                                    <div class="min-w-0">
-                                        <p class="font-semibold text-gold-700 truncate">{{ $organization->name }}</p>
-                                        <p class="mt-0.5 text-xs text-slate-500">{{ $organization->legal_form }} · {{ $organization->city }}</p>
+                                    <div class="flex min-w-0 items-center gap-3">
+                                        <span class="w-12 h-12 shrink-0 flex items-center justify-center rounded-xl bg-slate-50 text-sm font-bold text-navy-900 ring-1 ring-slate-100" aria-hidden="true">
+                                            {{ $initials }}
+                                        </span>
+                                        <div class="min-w-0">
+                                            <p class="font-semibold text-gold-700 truncate" title="{{ $organization->name }}">{{ $organization->name }}</p>
+                                            @if ($details !== '')
+                                                <p class="text-sm text-slate-600 truncate">{{ $details }}</p>
+                                            @endif
+                                        </div>
                                     </div>
                                     <x-organization-status :active="$organization->is_active" />
                                 </div>
 
                                 <div class="mt-4 space-y-1 text-sm">
-                                    <p class="text-slate-600 truncate">{{ $organization->email }}</p>
-                                    <p class="text-slate-500">{{ $organization->phone }}</p>
-                                    <p class="text-xs text-slate-400">RCCM {{ $organization->registration_number }}</p>
+                                    <p class="text-slate-600 truncate" title="{{ $organization->email }}">{{ $organization->email ?: '—' }}</p>
+                                    <p class="text-slate-500 truncate">{{ $organization->phone ?: '—' }}</p>
+                                    <p class="text-xs text-slate-400 truncate">RCCM {{ $organization->registration_number ?: '—' }}</p>
                                 </div>
                             </div>
 
-                            <div class="flex items-center gap-4 px-5 py-3 border-t border-slate-100 text-xs text-slate-500">
+                            <div class="flex items-center gap-4 px-4 py-2.5 border-t border-slate-100 text-xs text-slate-500">
                                 <span><strong class="font-semibold text-navy-900">{{ $organization->client_users_count }}</strong> {{ $organization->client_users_count > 1 ? 'utilisateurs' : 'utilisateur' }}</span>
                                 <span><strong class="font-semibold text-navy-900">{{ $organization->folders_count }}</strong> {{ $organization->folders_count > 1 ? 'dossiers' : 'dossier' }}</span>
                             </div>
