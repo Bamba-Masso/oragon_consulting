@@ -100,18 +100,21 @@ class FolderAccessTest extends TestCase
         $this->assertForbidden($director, 'update', $folders->first());
     }
 
-    public function test_the_administrator_can_view_but_not_edit_folders_outside_their_scope(): void
+    public function test_the_administrator_can_access_folders_outside_their_assignment_scope(): void
     {
         $administrator = User::factory()->withRole('administrateur')->create();
         $folder = Folder::factory()->create();
 
         $this->assertTrue($administrator->can('create', Folder::class));
         $this->assertSame(0, Folder::visibleTo($administrator)->count());
-        $this->assertTrue($this->inspect($administrator, 'view', $folder)->allowed());
-        $this->assertHidden($administrator, 'update', $folder);
+        $this->assertTrue($folder->isVisibleTo($administrator));
+
+        foreach (['view', 'update', 'assign', 'review', 'approve', 'publish', 'delete'] as $ability) {
+            $this->assertTrue($this->inspect($administrator, $ability, $folder)->allowed(), $ability);
+        }
     }
 
-    public function test_a_soft_deleted_folder_can_only_be_restored_by_an_authorized_collaborator_of_its_scope(): void
+    public function test_an_administrator_can_restore_any_soft_deleted_folder_but_cannot_force_delete_it(): void
     {
         $administrator = User::factory()->withRole('administrateur')->create();
         $outsider = User::factory()->withRole('administrateur')->create();
@@ -120,7 +123,7 @@ class FolderAccessTest extends TestCase
         $folder->delete();
 
         $this->assertTrue($this->inspect($administrator, 'restore', $folder)->allowed());
-        $this->assertHidden($outsider, 'restore', $folder);
+        $this->assertTrue($this->inspect($outsider, 'restore', $folder)->allowed());
         $this->assertFalse($administrator->can('forceDelete', $folder));
     }
 

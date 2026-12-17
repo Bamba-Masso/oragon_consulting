@@ -58,6 +58,7 @@ class FolderManagementTest extends TestCase
 
         $this->get(route('cabinet.folders.show', $firstFolder))
             ->assertOk()
+            ->assertSee('Modifier')
             ->assertSee('Dossier non affecté A');
     }
 

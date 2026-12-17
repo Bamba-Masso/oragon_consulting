@@ -36,6 +36,8 @@ class Folder extends Model
     /** @use HasFactory<FolderFactory> */
     use HasFactory, HasUuids, RecordsActivity, SoftDeletes;
 
+    private const ADMINISTRATOR_ROLE = 'administrateur';
+
     /**
      * Types de mission proposés à la saisie (une autre valeur reste possible).
      *
@@ -372,11 +374,15 @@ class Folder extends Model
     }
 
     /**
-     * Applique la même règle que le scope visibleTo() à ce dossier précis
-     * (y compris s'il est supprimé logiquement, pour la restauration).
+     * L'administrateur a accès à tout dossier ; pour les autres utilisateurs, applique visibleTo()
+     * au dossier précis, y compris s'il est supprimé logiquement pour la restauration.
      */
     public function isVisibleTo(User|ClientUser $user): bool
     {
+        if ($user instanceof User && $user->hasRole(self::ADMINISTRATOR_ROLE)) {
+            return true;
+        }
+
         return static::withTrashed()
             ->visibleTo($user)
             ->whereKey($this->getKey())
