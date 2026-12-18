@@ -154,17 +154,14 @@ class OrganizationController extends Controller
     {
         Gate::authorize('delete', $organization);
 
-        if (Folder::withTrashed()->whereBelongsTo($organization)->exists()) {
-            return back()->with('error', 'Cette organisation a des dossiers : désactivez-la plutôt que de la supprimer.');
-        }
-
         // Ses utilisateurs du portail sont supprimés avec elle : ils ne peuvent plus se connecter.
         DB::transaction(function () use ($organization): void {
+            $organization->folders()->get()->each->delete();
             $organization->clientUsers()->get()->each->delete();
             $organization->delete();
         });
 
         return to_route('cabinet.organizations.index')
-            ->with('status', "L'organisation {$organization->name} et ses utilisateurs du portail ont été supprimés.");
+            ->with('status', "Le client {$organization->name} , ses dossiers et ses utilisateurs ont été supprimés.");
     }
 }
