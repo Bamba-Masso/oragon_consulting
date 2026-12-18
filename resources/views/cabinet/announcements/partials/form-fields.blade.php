@@ -1,9 +1,4 @@
-{{--
-    Champs d'une annonce, communs aux modales de création et de modification.
-    - $announcement : l'annonce modifiée, ou null à la création ;
-    - $bag : sac d'erreurs du formulaire ; $idPrefix : préfixe des identifiants HTML (plusieurs modales sur la page) ;
-    - $submitted : false quand l'ancienne saisie appartient à un autre formulaire de la page.
---}}
+
 @php
     $contentError = $submitted ? $errors->getBag($bag)->first('content') : null;
     $isActive = $submitted && session()->hasOldInput() ? (bool) old('is_active') : ($announcement?->is_active ?? true);
@@ -14,7 +9,7 @@
 
 <div>
     <label for="{{ $idPrefix }}content" class="block mb-2 text-sm font-medium text-navy-900">Texte</label>
-    <textarea id="{{ $idPrefix }}content" name="content" rows="3" maxlength="255"
+    <textarea id="{{ $idPrefix }}content" name="content" rows="3"
         @class([
             'block w-full rounded-xl border bg-slate-50/50 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-4 transition',
             'border-red-400 focus:border-red-500 focus:ring-red-500/10' => $contentError,
@@ -23,7 +18,7 @@
     @if ($contentError)
         <p class="mt-2 text-xs text-red-600">{{ $contentError }}</p>
     @else
-        <p class="mt-2 text-xs text-slate-400">Facultatif, 255 caractères au plus : le bandeau affiche des messages courts.</p>
+        <p class="mt-2 text-xs text-slate-400">Facultatif, aucune limite de caractères n'est appliquée.</p>
     @endif
 </div>
 

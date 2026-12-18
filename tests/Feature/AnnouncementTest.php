@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Announcement;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class AnnouncementTest extends TestCase
@@ -47,6 +48,34 @@ class AnnouncementTest extends TestCase
             ->assertSee('Fermeture du cabinet le 24 décembre')
             ->assertSee('Réouverture le 26 décembre à 8 h.')
             ->assertSee('https://oragon-consulting.test/horaires');
+    }
+
+    public function test_content_longer_than_255_characters_is_saved_and_displayed(): void
+    {
+        $content = trim(str_repeat('Information importante pour nos clients. ', 10));
+
+        $this->actingAs($this->administrator, 'cabinet')
+            ->get(route('cabinet.announcements.index'))
+            ->assertOk()
+            ->assertDontSee('maxlength="255"', false);
+
+        $this->actingAs($this->administrator, 'cabinet')
+            ->post(route('cabinet.announcements.store'), [
+                'title' => 'Information importante',
+                'content' => $content,
+                'is_active' => '1',
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('cabinet.announcements.index'));
+
+        $announcement = Announcement::sole();
+
+        $this->assertSame($content, $announcement->content);
+        $this->assertSame('text', Schema::getColumnType('announcements', 'content'));
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee($content);
     }
 
     public function test_only_active_announcements_are_shown_and_no_banner_without_any(): void

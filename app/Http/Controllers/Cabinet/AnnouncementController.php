@@ -10,10 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
-/**
- * Annonces du bandeau défilant de la page d'accueil : création, modification, affichage / masquage et suppression.
- * Les formulaires sont des modales de la liste.
- */
+
 class AnnouncementController extends Controller
 {
     /**
@@ -102,7 +99,7 @@ class AnnouncementController extends Controller
     {
         return [
             'title' => ['required', 'string', 'max:120'],
-            'content' => ['nullable', 'string', 'max:255'],
+            'content' => ['nullable', 'string'],
             'link_url' => ['nullable', 'url:http,https', 'max:255'],
         ];
     }
@@ -115,7 +112,6 @@ class AnnouncementController extends Controller
         return [
             'title.required' => 'Saisissez le titre de l\'annonce.',
             'title.max' => 'Le titre ne doit pas dépasser :max caractères.',
-            'content.max' => 'Le texte ne doit pas dépasser :max caractères.',
             'link_url.url' => 'Saisissez une adresse web complète, commençant par http:// ou https://.',
             'link_url.max' => 'L\'adresse ne doit pas dépasser :max caractères.',
         ];
